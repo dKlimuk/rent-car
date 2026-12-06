@@ -31,8 +31,8 @@
 | ----- | ---------------------------- | ----------- |
 | 00    | Project Initiation           | IN PROGRESS |
 | 01    | Discovery & Requirements     | TODO        |
-| 02    | UI/UX & Wireframing           | IN PROGRESS |
-| 03    | Architecture & Project Setup | TODO        |
+| 02    | UI/UX & Wireframing           | DONE        |
+| 03    | Architecture & Project Setup | IN PROGRESS |
 | 04    | Database & Drizzle           | TODO        |
 | 05    | Initial VPS Deployment       | TODO        |
 | 06    | Frontend Development         | TODO        |
@@ -155,13 +155,13 @@
 
 ### Tasks
 
-- [ ] Изучить архитектуру Next.js App Router.
-- [ ] Определить границы Client и Server Components.
-- [ ] Определить назначение Server Actions и Route Handlers.
-- [ ] Спроектировать структуру директорий.
-- [ ] Определить разделение UI, Business Logic и Data Access.
-- [ ] Определить правила именования и организации кода.
-- [ ] Определить подход к обработке ошибок.
+- [x] Изучить архитектуру Next.js App Router на концептуальном уровне.
+- [x] Определить границы Client и Server Components.
+- [x] Определить назначение Server Actions и Route Handlers; собственные Route Handlers не обязательны для MVP.
+- [x] Спроектировать структуру директорий.
+- [x] Определить разделение UI, Business Logic и Data Access.
+- [x] Определить правила именования и организации кода.
+- [x] Определить базовый подход к обработке ошибок.
 - [ ] Создать Next.js-приложение.
 - [ ] Настроить TypeScript.
 - [ ] Настроить Tailwind CSS.
@@ -520,7 +520,9 @@ Next.js-приложение запускается локально. Опред
 
 ## 5. Current Progress
 
-- Current Phase: Phase 02 — UI/UX & Wireframing (Review)
-- Status: IN PROGRESS — рабочая документация подготовлена
-- Next Phase: Phase 03 — Architecture & Project Setup
-- Phase 00: организационные задачи остаются открытыми; Phase 01: baseline подготовлен, допущения требуют проверки.
+- Current Phase: Phase 03 — Architecture & Project Setup
+- Status: IN PROGRESS — архитектурная база согласована и задокументирована; настройка приложения ещё не начата.
+- Completed in Phase 03: High-Level Architecture, Server/Client boundaries, Server Actions/Route Handlers approach, Project Structure, Module Boundaries, Naming Conventions, Error Handling baseline.
+- Next Step: создать Next.js-приложение и настроить базовое Development Environment.
+- Phase 00 and Phase 01 carry-over tasks remain open and must not be mistaken for completed work.
+- Phase 02 UI/UX baseline is complete; visual tokens can be finalized during implementation.
