@@ -321,7 +321,9 @@ PostgreSQL
 
 ## 11. Project Status
 
-- Current phase: Phase 03 — Architecture & Project Setup
-- Status: IN PROGRESS — архитектурная база согласована; ARCHITECTURE.md и DECISIONS.md созданы.
-- Next step: создать Next.js-приложение и настроить базовое Development Environment.
-- Незавершённые организационные задачи предыдущих фаз сохраняются в ROADMAP.md.
+- Current phase: Phase 04 — Database & Drizzle.
+- Phase 03 — Architecture & Project Setup: COMPLETED.
+- Completed: Next.js App Router application, TypeScript, Tailwind CSS, shadcn/ui (Base UI), ESLint, Prettier, Environment Variables baseline, `.env.example` and root `README.md`.
+- The application runs locally; linting, TypeScript checks and Production Build have been verified.
+- Next step: design and implement the PostgreSQL database and Drizzle integration.
+- Незавершённые организационные задачи Phase 00 and Phase 01 сохраняются в ROADMAP.md.
