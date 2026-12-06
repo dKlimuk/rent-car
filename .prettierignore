@@ -1,0 +1,21 @@
+
+# Dependencies
+node_modules/
+
+# Generated files
+.next/
+out/
+build/
+dist/
+coverage/
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# Package manager lockfile
+package-lock.json
+
+# Git
+.git/
+
+# Project documentation
+docs/
