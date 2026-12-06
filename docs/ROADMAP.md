@@ -32,7 +32,7 @@
 | 00    | Project Initiation           | IN PROGRESS |
 | 01    | Discovery & Requirements     | TODO        |
 | 02    | UI/UX & Wireframing           | DONE        |
-| 03    | Architecture & Project Setup | IN PROGRESS |
+| 03    | Architecture & Project Setup | DONE        |
 | 04    | Database & Drizzle           | TODO        |
 | 05    | Initial VPS Deployment       | TODO        |
 | 06    | Frontend Development         | TODO        |
@@ -162,14 +162,15 @@
 - [x] Определить разделение UI, Business Logic и Data Access.
 - [x] Определить правила именования и организации кода.
 - [x] Определить базовый подход к обработке ошибок.
-- [ ] Создать Next.js-приложение.
-- [ ] Настроить TypeScript.
-- [ ] Настроить Tailwind CSS.
-- [ ] Настроить shadcn/ui.
-- [ ] Настроить ESLint и форматирование.
-- [ ] Настроить Environment Variables.
-- [ ] Создать .env.example.
-- [ ] Подготовить базовый README.md.
+- [x] Создать Next.js-приложение в существующем Git-репозитории, сохранив `docs/`.
+- [x] Настроить TypeScript.
+- [x] Настроить Tailwind CSS.
+- [x] Инициализировать shadcn/ui на Base UI и добавить базовые Button, Card и Input.
+- [x] Настроить ESLint и форматирование с Prettier.
+- [x] Настроить базовую структуру Environment Variables и правила Git ignore.
+- [x] Создать .env.example.
+- [x] Подготовить базовый README.md.
+- [x] Проверить локальный запуск, ESLint, TypeScript и Production Build.
 
 ### Deliverables
 
@@ -520,9 +521,19 @@ Next.js-приложение запускается локально. Опред
 
 ## 5. Current Progress
 
-- Current Phase: Phase 03 — Architecture & Project Setup
-- Status: IN PROGRESS — архитектурная база согласована и задокументирована; настройка приложения ещё не начата.
-- Completed in Phase 03: High-Level Architecture, Server/Client boundaries, Server Actions/Route Handlers approach, Project Structure, Module Boundaries, Naming Conventions, Error Handling baseline.
-- Next Step: создать Next.js-приложение и настроить базовое Development Environment.
+- Current Phase: Phase 04 — Database & Drizzle
+- Status: Phase 03 — Architecture & Project Setup is DONE. The Next.js application and baseline local Development Environment are set up.
+- Completed in Phase 03:
+  - High-Level Architecture and accepted Architecture Decision Records.
+  - Server/Client boundaries and Server Actions / Route Handlers approach.
+  - Project Structure, Module Boundaries, Naming Conventions and Error Handling baseline.
+  - Next.js App Router application created in the existing Git repository; `docs/` preserved.
+  - TypeScript and Tailwind CSS configured.
+  - shadcn/ui initialized with Base UI; Button, Card and Input components added.
+  - ESLint and Prettier configured, including Tailwind class sorting and VS Code formatting settings.
+  - Environment Variables baseline and `.env.example` added; local secrets remain excluded from Git.
+  - Root `README.md` prepared.
+  - Local application startup, linting, TypeScript check and Production Build verified.
+- Next Step: Phase 04 — Database & Drizzle.
 - Phase 00 and Phase 01 carry-over tasks remain open and must not be mistaken for completed work.
 - Phase 02 UI/UX baseline is complete; visual tokens can be finalized during implementation.
