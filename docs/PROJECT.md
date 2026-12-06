@@ -162,7 +162,7 @@ Email-уведомления являются дополнительным ка�
 
 - Next.js Server Components
 - Next.js Server Actions
-- Next.js Route Handlers
+- Next.js Route Handlers (optional; only for concrete HTTP use cases)
 - Service Layer
 - Drizzle ORM
 - Drizzle Kit
@@ -311,7 +311,6 @@ PostgreSQL
 - Детальные бизнес-правила бронирования.
 - Правила расчёта стоимости аренды.
 - Модель данных.
-- Структура директорий приложения.
 - Better Auth или Auth.js.
 - Nginx или Caddy.
 - Провайдер VPS.
@@ -322,7 +321,7 @@ PostgreSQL
 
 ## 11. Project Status
 
-- Current phase: UI/UX & Wireframing
-- Status: Review — документация подготовлена, требуется перенос в репозиторий
-- Next phase: Architecture & Project Setup
-- Незавершённые организационные задачи Phase 00 сохраняются в ROADMAP.md.
+- Current phase: Phase 03 — Architecture & Project Setup
+- Status: IN PROGRESS — архитектурная база согласована; ARCHITECTURE.md и DECISIONS.md созданы.
+- Next step: создать Next.js-приложение и настроить базовое Development Environment.
+- Незавершённые организационные задачи предыдущих фаз сохраняются в ROADMAP.md.
