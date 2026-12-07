@@ -191,26 +191,38 @@ Next.js-приложение запускается локально. Опред
 
 ### Tasks
 
-- [ ] Проверить доступность WSL2 и аппаратной виртуализации.
-- [ ] Установить и настроить Rancher Desktop на Windows 11 с WSL2 backend.
-- [ ] Выбрать Moby (`dockerd`) как Container Runtime; отключить Kubernetes.
-- [ ] Изучить основы Docker CLI и Docker Compose.
-- [ ] Запустить PostgreSQL в контейнере через Docker Compose.
-- [ ] Настроить Docker Named Volume и проверить сохранность данных при пересоздании контейнера.
-- [ ] Изучить подключение к PostgreSQL.
-- [ ] Спроектировать Entity Relationship Diagram.
-- [ ] Определить таблицы и связи.
-- [ ] Определить типы данных.
-- [ ] Определить Primary Keys и Foreign Keys.
-- [ ] Определить Constraints и Indexes.
+- [x] Проверить доступность WSL2 и аппаратной виртуализации.
+- [x] Установить и настроить Rancher Desktop на Windows 11 с WSL2 backend.
+- [x] Выбрать Moby (`dockerd`) как Container Runtime; отключить Kubernetes.
+- [x] Изучить основы Docker CLI и Docker Compose.
+- [x] Запустить PostgreSQL в контейнере через Docker Compose.
+- [x] Настроить Docker Named Volume и проверить сохранность данных при пересоздании контейнера.
+- [x] Изучить подключение к PostgreSQL.
+- [x] Спроектировать Entity Relationship Diagram.
+- [x] Определить таблицы и связи.
+- [x] Определить типы данных.
+- [x] Определить Primary Keys и Foreign Keys.
+- [x] Определить Constraints и Indexes.
+- [x] Установить Drizzle ORM, pg, Drizzle Kit и dev-зависимости локально (подтверждено пользователем).
 - [ ] Настроить Drizzle ORM.
-- [ ] Настроить Drizzle Kit.
+- [ ] Настроить Drizzle Kit и проверить подключение из TypeScript.
 - [ ] Реализовать схему базы данных.
 - [ ] Создать и применить миграции.
 - [ ] Подготовить Seed Data.
 - [ ] Реализовать получение автомобилей из базы данных.
 - [ ] Изучить транзакции.
-- [ ] Спроектировать механизм предотвращения конфликтующих бронирований.
+- [x] Спроектировать механизм предотвращения конфликтующих бронирований; проверить границу Buffer Time на временной таблице.
+- [ ] Реализовать и проверить конкурентные транзакции и полный набор сценариев целостности.
+
+### Iterations
+
+- 04.1 Local PostgreSQL Environment — DONE (local).
+- 04.2 Database Design & ER Diagram — DONE (design and boundary experiment; see [DATABASE.md](DATABASE.md)).
+- 04.3 Drizzle ORM & Drizzle Kit — IN PROGRESS (packages installed; configuration and smoke test pending).
+- 04.4 Database Schema Implementation — next after 04.3; continue in a new project chat.
+- 04.5 SQL Migrations — pending.
+- 04.6 Seed Data & Queries — pending.
+- 04.7 Transactions & Concurrency — pending.
 
 ### Deliverables
 
@@ -518,6 +530,7 @@ Next.js-приложение запускается локально. Опред
 - REQUIREMENTS.md — при изменении требований.
 - ARCHITECTURE.md — при изменении архитектуры.
 - DECISIONS.md — при принятии значимых технических решений.
+- DATABASE.md — при изменении схемы БД, ограничений и стратегии транзакций.
 - ROADMAP.md — при изменении плана или завершении этапов.
 - DEPLOYMENT.md — при изменении инфраструктуры.
 - README.md — при изменении процесса локального запуска.
@@ -526,7 +539,7 @@ Next.js-приложение запускается локально. Опред
 
 - Current Phase: Phase 04 — Database & Drizzle
 - Status: Phase 03 — Architecture & Project Setup is DONE. The Next.js application and baseline local Development Environment are set up.
-- Selected local container environment: Rancher Desktop on Windows 11 with WSL2, Moby (`dockerd`) and Docker Compose; Kubernetes is disabled. Installation and configuration are pending in Phase 04.
+- Selected local container environment: Rancher Desktop on Windows 11 with WSL2, Moby (`dockerd`) and Docker Compose; Kubernetes is disabled. Installation and configuration verified locally, including PostgreSQL 18.7 and volume persistence.
 - Completed in Phase 03:
   - High-Level Architecture and accepted Architecture Decision Records.
   - Server/Client boundaries and Server Actions / Route Handlers approach.
@@ -538,6 +551,7 @@ Next.js-приложение запускается локально. Опред
   - Environment Variables baseline and `.env.example` added; local secrets remain excluded from Git.
   - Root `README.md` prepared.
   - Local application startup, linting, TypeScript check and Production Build verified.
-- Next Step: Phase 04 — Database & Drizzle.
+- Phase 04.1 and 04.2 completed locally/design accepted. Phase 04.3 packages installed locally; configuration and connection test pending. See DATABASE.md.
+- Next Step: finish 04.3, then implement 04.4 in a new chat. Local Compose and dependency changes still need to be synchronized to GitHub.
 - Phase 00 and Phase 01 carry-over tasks remain open and must not be mistaken for completed work.
 - Phase 02 UI/UX baseline is complete; visual tokens can be finalized during implementation.
