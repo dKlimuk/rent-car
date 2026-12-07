@@ -19,8 +19,8 @@ The application allows customers to browse vehicles, check rental availability, 
 
 - Next.js Server Components
 - Next.js Server Actions
-- Drizzle ORM (planned)
-- PostgreSQL (planned)
+- Drizzle ORM + node-postgres (pg; integration in progress)
+- PostgreSQL 18.7 (local environment verified)
 
 ### Development Tools
 
@@ -51,7 +51,7 @@ Rancher Desktop is used to run PostgreSQL locally. Configure it as follows:
 - PostgreSQL data is stored in a Docker Named Volume.
 - Next.js runs locally on Windows and connects to the containerized PostgreSQL instance.
 
-Docker Desktop is not used in this project. The exact database startup commands will be added when the Phase 04 Compose configuration is implemented.
+Docker Desktop is not used in this project. The local Compose configuration has been tested but may not yet be present in this branch. See [DATABASE.md](docs/DATABASE.md) for the local environment, startup commands and current handoff.
 
 ## Getting Started
 
@@ -93,13 +93,13 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 Environment variable templates are stored in `.env.example`.
 
-Local environment configuration should be stored in `.env.local`.
+For Phase 04 local Compose and database tooling, use a root `.env` file (ignored by Git). See DATABASE.md for required variable names.
 
 Currently, no environment variables are required to run the application.
 
-`DATABASE_URL` will be configured when PostgreSQL and Drizzle ORM are introduced in Phase 04.
+`DATABASE_URL` is used by database integration; local credentials and Compose variables must be configured before running database scripts. Drizzle connection setup is pending.
 
-Never commit `.env.local` or other files containing secrets.
+Never commit `.env`, `.env.local` or other files containing secrets.
 
 ## Project Structure
 
@@ -134,7 +134,7 @@ The application follows a **Modular Monolith** architecture.
 - Server Actions handle UI-triggered mutations.
 - Business logic is organized into feature-based modules.
 - Data access is separated from business logic.
-- PostgreSQL is the planned primary data store.
+- PostgreSQL is the primary data store.
 - Drizzle ORM will provide database access.
 
 Detailed architecture and architectural decisions are documented in `docs/`.
@@ -148,6 +148,7 @@ Detailed architecture and architectural decisions are documented in `docs/`.
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Application architecture                   |
 | [DECISIONS.md](docs/DECISIONS.md)       | Architecture Decision Records              |
 | [ROADMAP.md](docs/ROADMAP.md)           | Development phases and progress            |
+| [DATABASE.md](docs/DATABASE.md) | Database schema, integrity and local setup |
 | [UI_UX.md](docs/UI_UX.md)               | User flows and UI/UX design                |
 
 ## Deployment
