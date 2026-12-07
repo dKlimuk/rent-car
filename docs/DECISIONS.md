@@ -158,3 +158,22 @@
   - Production на Ubuntu VPS использует Docker Engine и Docker Compose; Rancher Desktop на сервер не устанавливается.
   - Kubernetes не используется в проекте.
   - Конфигурация Compose должна оставаться совместимой с Docker Engine на VPS.
+
+
+## ADR-018 — Relational Database Schema and Money
+
+- **Status:** Accepted (design; implementation pending).
+- **Decision:** Two business tables cars and bookings, one-to-many, integer identity primary keys, unique slug, ON DELETE RESTRICT and car deactivation. Customer contact data remains in bookings. Auth tables deferred to Phase 08.
+- **Consequences:** PostgreSQL TEXT, ENUM, timestamptz; integer daily rates in BYN minor units, bigint total, price snapshot. Full schema, categories and constraints in [DATABASE.md](DATABASE.md). TypeScript bigint serialization and input limits remain open.
+
+## ADR-019 — Booking Integrity and Availability
+
+- **Status:** Accepted design; concurrency protocol implementation/testing pending.
+- **Decision:** Partial GiST exclusion constraint with btree_gist and UTC-normalized tstzrange, only for confirmed bookings, including 60-minute preparation. Server checks availability for new pending, confirmation and rescheduling. Pending does not block.
+- **Consequences:** Temporary-table boundary experiment succeeded locally. Permanent migration and concurrent tests pending. Use a shared car-row locking protocol in transactions to serialize relevant operations; detailed protocol and SQLSTATE mapping in DATABASE.md. Custom SQL migration if needed.
+
+## ADR-020 — PostgreSQL Driver
+
+- **Status:** Selected; local package installation reported successful, integration pending.
+- **Decision:** node-postgres (pg) with Drizzle ORM and Drizzle Kit; use connection pooling on the server.
+- **Consequences:** Runtime dependencies drizzle-orm and pg; dev dependencies drizzle-kit, @types/pg, dotenv, tsx. Verify installed versions and runtime connection before marking setup complete.
