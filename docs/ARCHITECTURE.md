@@ -53,9 +53,22 @@ Data Access (Drizzle ORM)
 PostgreSQL
 \`\`\`
 
-В Production Next.js, PostgreSQL и Reverse Proxy размещаются на VPS в контейнерах под управлением Docker Compose. PostgreSQL не публикуется напрямую в интернет; постоянные данные хранятся в persistent volume.
+### Development Environment
 
-Development и Production конфигурации будут описаны отдельно при настройке окружения и деплоя.
+- Development host: Windows 11; Next.js runs locally through Node.js.
+- Rancher Desktop provides the local container environment through WSL2.
+- Rancher Desktop uses the Moby (`dockerd`) runtime to provide Docker CLI and Docker Compose compatibility.
+- PostgreSQL runs in a container managed by Docker Compose.
+- PostgreSQL data is stored in a Docker Named Volume and survives container recreation.
+- Kubernetes is disabled and is not used by this project.
+- Docker Desktop is not part of the local development environment.
+
+### Production Environment
+
+- Next.js, PostgreSQL and Reverse Proxy run on an Ubuntu VPS in containers managed by Docker Engine and Docker Compose.
+- PostgreSQL is not published directly to the internet; persistent data is stored in a Docker volume.
+- Public application access is provided through HTTPS.
+- Rancher Desktop is a local development tool and is not used on the VPS.
 
 ## 4. Application Layers
 
@@ -445,7 +458,7 @@ The following decisions are intentionally outside this architecture baseline:
 - Exact transaction and concurrency-control strategy for booking confirmation and rescheduling.
 - Calendar's final client/server data-loading interaction.
 - Cache and revalidation policy.
-- Docker configuration, VPS provider and Reverse Proxy choice.
+- Detailed Production Docker Compose configuration, VPS provider and Reverse Proxy choice.
 - Image storage and email provider.
 
 These are resolved when the relevant implementation phase requires them. This document does not override open questions in \`REQUIREMENTS.md\`.

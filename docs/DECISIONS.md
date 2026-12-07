@@ -1,8 +1,8 @@
 # Car Rental — Architecture Decision Records
 
-- Version: 1.0
-- Date: 2026-12-06
-- Status: accepted baseline for Phase 03
+- Version: 1.1
+- Date: 2026-12-07
+- Status: accepted baseline for Phase 03–04
 
 Этот документ фиксирует значимые архитектурные решения. Функциональные требования остаются в \`REQUIREMENTS.md\`, подробная архитектура — в \`ARCHITECTURE.md\`.
 
@@ -141,7 +141,20 @@
   - Механизм транзакций и конкурентной защиты бронирований.
   - Cache/revalidation strategy.
   - Финальная стратегия загрузки данных календаря.
-  - Docker, VPS provider, Reverse Proxy.
+  - Detailed Production Docker Compose configuration, VPS provider and Reverse Proxy.
   - Image storage и email provider.
 
 Эти решения принимаются в соответствующих фазах и фиксируются в этом документе при необходимости.
+
+## ADR-017 — Rancher Desktop for Local Container Development
+
+- **Status:** Accepted
+- **Decision:** Использовать Rancher Desktop на Windows 11 с WSL2 backend, Moby (`dockerd`) runtime и Docker Compose. Kubernetes отключён. Docker Desktop не используется.
+- **Context:** Docker Desktop недоступен в локальном окружении разработки. Rancher Desktop позволяет запускать Linux-контейнеры на Windows и использовать Docker CLI / Docker Compose workflow, близкий к Production.
+- **Consequences:**
+  - PostgreSQL для локальной разработки запускается в контейнере через Docker Compose.
+  - Данные PostgreSQL хранятся в Docker Named Volume.
+  - Next.js запускается локально на Windows через Node.js и подключается к PostgreSQL через локальное соединение.
+  - Production на Ubuntu VPS использует Docker Engine и Docker Compose; Rancher Desktop на сервер не устанавливается.
+  - Kubernetes не используется в проекте.
+  - Конфигурация Compose должна оставаться совместимой с Docker Engine на VPS.

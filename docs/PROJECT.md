@@ -104,7 +104,8 @@ Email-уведомления являются дополнительным ка�
 **Infrastructure**
 
 - Развёртывание приложения на VPS.
-- Docker и Docker Compose.
+- Rancher Desktop и Docker Compose для локальной разработки.
+- Docker Engine и Docker Compose для Production.
 - Reverse proxy.
 - Доменное имя и HTTPS.
 - Управление переменными окружения.
@@ -185,8 +186,9 @@ Frontend и backend реализуются в рамках одного Fullstac
 
 - Linux (Ubuntu LTS)
 - VPS
-- Docker
-- Docker Compose
+- Rancher Desktop (Windows 11 + WSL2) для локальной разработки контейнеров
+- Moby (dockerd) как Container Runtime в Rancher Desktop
+- Docker Engine и Docker Compose на Production VPS
 - Nginx или Caddy
 - DNS
 - HTTPS
@@ -199,6 +201,8 @@ Frontend и backend реализуются в рамках одного Fullstac
 Основным способом размещения приложения является самостоятельный хостинг на VPS.
 
 Vercel, Neon и Supabase могут использоваться для дополнительных экспериментов, но не являются обязательными компонентами архитектуры.
+
+Docker Desktop не используется в локальном окружении проекта; вместо него выбран Rancher Desktop.
 
 ### 5.5. Testing
 
@@ -240,21 +244,26 @@ PostgreSQL
 
 ### Development Environment
 
-- Next.js запускается локально.
-- PostgreSQL работает в Docker-контейнере.
-- Используются отдельные тестовые данные.
+- Development host: Windows 11; Next.js запускается локально через Node.js.
+- Rancher Desktop предоставляет локальную container environment через WSL2.
+- Container runtime в Rancher Desktop: Moby (`dockerd`).
+- PostgreSQL запускается в контейнере и управляется через Docker Compose.
+- Для PostgreSQL используется Docker Named Volume, чтобы данные сохранялись при пересоздании контейнера.
+- Kubernetes отключён и не используется.
+- Docker Desktop не используется.
 - Конфигурация хранится в локальных переменных окружения.
 
 ### Production Environment
 
-- Приложение развёртывается на VPS.
+- Приложение развёртывается на Ubuntu VPS.
 - Next.js, PostgreSQL и reverse proxy работают в Docker-контейнерах.
-- Контейнеры управляются через Docker Compose.
+- Контейнеры управляются через Docker Engine и Docker Compose.
 - Данные PostgreSQL сохраняются в persistent volume.
 - База данных недоступна напрямую из интернета.
 - Публичный доступ к приложению осуществляется через HTTPS.
+- Rancher Desktop является локальным инструментом разработки и не используется на VPS.
 
-Детальная архитектура будет описана в `ARCHITECTURE.md`.
+Детали локального окружения и Production deployment описаны в `ARCHITECTURE.md` и `ROADMAP.md`.
 
 ## 7. Engineering Principles
 

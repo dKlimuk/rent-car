@@ -39,6 +39,19 @@ The application allows customers to browse vehicles, check rental availability, 
 - Node.js 22+
 - npm 12+
 - Git
+- Rancher Desktop with WSL2 backend (for local PostgreSQL development)
+
+## Local Database Environment
+
+Rancher Desktop is used to run PostgreSQL locally. Configure it as follows:
+
+- Container runtime: `dockerd (Moby)`.
+- Kubernetes: disabled.
+- Use Docker CLI and Docker Compose (`docker compose`) to manage containers.
+- PostgreSQL data is stored in a Docker Named Volume.
+- Next.js runs locally on Windows and connects to the containerized PostgreSQL instance.
+
+Docker Desktop is not used in this project. The exact database startup commands will be added when the Phase 04 Compose configuration is implemented.
 
 ## Getting Started
 
@@ -139,6 +152,6 @@ Detailed architecture and architectural decisions are documented in `docs/`.
 
 ## Deployment
 
-Production deployment target: Linux VPS using Docker, Docker Compose, PostgreSQL and a reverse proxy.
+Production deployment target: Ubuntu Linux VPS using Docker Engine, Docker Compose, PostgreSQL and a reverse proxy. Rancher Desktop is used only for local development.
 
 Deployment configuration will be documented separately as part of the infrastructure phase.

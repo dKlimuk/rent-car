@@ -221,7 +221,7 @@ Car 1 — 0..N Booking. Контактные данные хранятся в з
 | NFR-13 | Логирование ошибок без раскрытия секретов и лишних персональных данных. |
 | NFR-14 | Контакты клиентов доступны только авторизованным администраторам. |
 
-Development: локальный Next.js, PostgreSQL через Podman при наличии технической возможности; запасной вариант — локальный PostgreSQL или удалённая dev-БД. Production: VPS, Docker Engine и Docker Compose. Проверка совместимости Podman — задача Project Setup, не блокер для Discovery.
+Development: Windows 11, локальный Next.js и PostgreSQL в контейнере Rancher Desktop с WSL2 backend. Для совместимости с Docker CLI и Docker Compose используется Moby (`dockerd`); Kubernetes отключён. Docker Desktop не используется. Production: Ubuntu VPS, Docker Engine и Docker Compose.
 
 ## 9. Out of Scope
 

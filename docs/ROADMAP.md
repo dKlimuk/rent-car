@@ -33,7 +33,7 @@
 | 01    | Discovery & Requirements     | TODO        |
 | 02    | UI/UX & Wireframing           | DONE        |
 | 03    | Architecture & Project Setup | DONE        |
-| 04    | Database & Drizzle           | TODO        |
+| 04    | Database & Drizzle           | IN PROGRESS |
 | 05    | Initial VPS Deployment       | TODO        |
 | 06    | Frontend Development         | TODO        |
 | 07    | Backend & Booking Logic      | TODO        |
@@ -191,9 +191,12 @@ Next.js-приложение запускается локально. Опред
 
 ### Tasks
 
-- [ ] Изучить основы Docker.
-- [ ] Запустить PostgreSQL в Docker-контейнере.
-- [ ] Настроить persistent volume.
+- [ ] Проверить доступность WSL2 и аппаратной виртуализации.
+- [ ] Установить и настроить Rancher Desktop на Windows 11 с WSL2 backend.
+- [ ] Выбрать Moby (`dockerd`) как Container Runtime; отключить Kubernetes.
+- [ ] Изучить основы Docker CLI и Docker Compose.
+- [ ] Запустить PostgreSQL в контейнере через Docker Compose.
+- [ ] Настроить Docker Named Volume и проверить сохранность данных при пересоздании контейнера.
 - [ ] Изучить подключение к PostgreSQL.
 - [ ] Спроектировать Entity Relationship Diagram.
 - [ ] Определить таблицы и связи.
@@ -235,7 +238,7 @@ Next.js-приложение запускается локально. Опред
 - [ ] Настроить пользователя для администрирования.
 - [ ] Настроить базовую безопасность сервера.
 - [ ] Настроить Firewall.
-- [ ] Установить Docker.
+- [ ] Установить Docker Engine на Ubuntu VPS.
 - [ ] Настроить Docker Compose.
 - [ ] Создать Dockerfile для Next.js.
 - [ ] Изучить Multi-stage Builds.
@@ -523,6 +526,7 @@ Next.js-приложение запускается локально. Опред
 
 - Current Phase: Phase 04 — Database & Drizzle
 - Status: Phase 03 — Architecture & Project Setup is DONE. The Next.js application and baseline local Development Environment are set up.
+- Selected local container environment: Rancher Desktop on Windows 11 with WSL2, Moby (`dockerd`) and Docker Compose; Kubernetes is disabled. Installation and configuration are pending in Phase 04.
 - Completed in Phase 03:
   - High-Level Architecture and accepted Architecture Decision Records.
   - Server/Client boundaries and Server Actions / Route Handlers approach.
