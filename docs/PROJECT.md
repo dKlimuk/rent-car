@@ -166,6 +166,7 @@ Email-уведомления являются дополнительным ка�
 - Next.js Route Handlers (optional; only for concrete HTTP use cases)
 - Service Layer
 - Drizzle ORM
+- node-postgres (`pg`)
 - Drizzle Kit
 - PostgreSQL
 
@@ -289,6 +290,7 @@ PostgreSQL
 | `ARCHITECTURE.md` | Архитектура приложения                       |
 | `ROADMAP.md`      | Этапы разработки и текущий прогресс          |
 | `DECISIONS.md`    | Архитектурные решения и их обоснование       |
+| `DATABASE.md`     | Схема БД, ER Diagram и ограничения          |
 | `DEPLOYMENT.md`   | Развёртывание и эксплуатация                 |
 | `README.md`       | Описание приложения и локальный запуск       |
 
@@ -319,7 +321,7 @@ PostgreSQL
 
 - Детальные бизнес-правила бронирования.
 - Правила расчёта стоимости аренды.
-- Модель данных.
+- Детали реализации модели данных и конкурентные тесты (дизайн согласован в DATABASE.md).
 - Better Auth или Auth.js.
 - Nginx или Caddy.
 - Провайдер VPS.
@@ -334,5 +336,6 @@ PostgreSQL
 - Phase 03 — Architecture & Project Setup: COMPLETED.
 - Completed: Next.js App Router application, TypeScript, Tailwind CSS, shadcn/ui (Base UI), ESLint, Prettier, Environment Variables baseline, `.env.example` and root `README.md`.
 - The application runs locally; linting, TypeScript checks and Production Build have been verified.
-- Next step: design and implement the PostgreSQL database and Drizzle integration.
+- Phase 04.1 and 04.2 completed: local PostgreSQL 18.7, persistence verified, database design accepted, temporary exclusion boundary experiment passed. See [DATABASE.md](DATABASE.md).
+- Phase 04.3: Drizzle and pg packages installed locally; configuration and smoke test pending. Next: finish 04.3 and start 04.4 Database Schema Implementation in a new chat.
 - Незавершённые организационные задачи Phase 00 and Phase 01 сохраняются в ROADMAP.md.
