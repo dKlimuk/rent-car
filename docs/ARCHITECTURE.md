@@ -369,7 +369,7 @@ modules/bookings/data/
 
 Drizzle table definitions live in \`src/db/schema/\`; generated SQL migrations live in the root \`drizzle/\` directory.
 
-Database constraints, transaction boundaries, indexes and the concurrency-safe booking mechanism are designed in Phase 04.
+Database schema, indexes, constraints and the concurrency-control design are specified in [DATABASE.md](DATABASE.md). Drizzle uses node-postgres (pg) and server-side connection pooling. A partial GiST exclusion constraint protects confirmed bookings; server availability checks and a shared car-row locking transaction protocol cover booking operations. Permanent migration and concurrency testing are pending.
 
 ## 11. Naming and Imports
 
@@ -454,8 +454,8 @@ Testing tools are Vitest and Playwright as specified in \`PROJECT.md\`.
 The following decisions are intentionally outside this architecture baseline:
 
 - Better Auth or Auth.js.
-- Detailed PostgreSQL schema, data types, indexes and constraints.
-- Exact transaction and concurrency-control strategy for booking confirmation and rescheduling.
+- PostgreSQL schema implementation and migration verification (design accepted in DATABASE.md).
+- Detailed implementation and testing of the accepted transaction and concurrency-control design (DATABASE.md).
 - Calendar's final client/server data-loading interaction.
 - Cache and revalidation policy.
 - Detailed Production Docker Compose configuration, VPS provider and Reverse Proxy choice.
