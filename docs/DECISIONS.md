@@ -162,9 +162,9 @@
 
 ## ADR-018 — Relational Database Schema and Money
 
-- **Status:** Accepted (design; implementation pending).
+- **Status:** Accepted; Drizzle schema implemented (Phase 04.4), physical migrations pending.
 - **Decision:** Two business tables cars and bookings, one-to-many, integer identity primary keys, unique slug, ON DELETE RESTRICT and car deactivation. Customer contact data remains in bookings. Auth tables deferred to Phase 08.
-- **Consequences:** PostgreSQL TEXT, ENUM, timestamptz; integer daily rates in BYN minor units, bigint total, price snapshot. Full schema, categories and constraints in [DATABASE.md](DATABASE.md). TypeScript bigint serialization and input limits remain open.
+- **Consequences:** PostgreSQL TEXT, ENUM, timestamptz; integer daily rates in BYN minor units, bigint total, price snapshot. Full schema, categories and constraints in [DATABASE.md](DATABASE.md). `totalPriceMinor` uses native TypeScript `bigint` (Drizzle `mode: "bigint"`); convert to decimal strings at JSON boundaries. Compute totals using `BigInt(dailyRateMinor) * BigInt(rentalDays)`. DTO implementation and tests are pending; other input limits remain open.
 
 ## ADR-019 — Booking Integrity and Availability
 
@@ -174,6 +174,12 @@
 
 ## ADR-020 — PostgreSQL Driver
 
-- **Status:** Selected; local package installation reported successful, integration pending.
+- **Status:** Accepted; configuration and smoke test complete (Phase 04.3), runtime schema integration complete (Phase 04.4).
 - **Decision:** node-postgres (pg) with Drizzle ORM and Drizzle Kit; use connection pooling on the server.
-- **Consequences:** Runtime dependencies drizzle-orm and pg; dev dependencies drizzle-kit, @types/pg, dotenv, tsx. Verify installed versions and runtime connection before marking setup complete.
+- **Consequences:** Runtime dependencies drizzle-orm, pg and server-only; dev dependencies drizzle-kit, @types/pg, dotenv, tsx. Shared schema is passed to `drizzle({ client: pool, schema })`. Development pool reuse through globalThis, connection timeout 5000 ms, root .env for standalone tooling, and `npm run db:check` verified locally. See DATABASE.md.
+
+## ADR-021 — Maximum Rental Duration
+
+- **Status:** Accepted (2026-12-08); validation implementation pending.
+- **Decision:** One booking may cover at most 45 elapsed 24-hour days. The same limit applies to creation and rescheduling; Buffer Time is excluded.
+- **Consequences:** Enforce in the Service Layer using a named constant such as `MAX_RENTAL_DAYS = 45`, with boundary tests. Do not introduce a database CHECK for this changeable business policy. Existing positive-duration and rental-day consistency constraints remain unchanged. See BR-21 in [REQUIREMENTS.md](REQUIREMENTS.md).

@@ -1,13 +1,13 @@
 # Database Design — Phase 04
 
-Status: accepted design baseline, not yet implemented. Updated 2026-12-07.
+Status: accepted design; Drizzle configuration and schema implemented and verified locally (Phase 04.3–04.4). Physical migrations and exclusion constraint pending. Updated 2026-12-08.
 Business rules: [REQUIREMENTS.md](REQUIREMENTS.md). Decisions: [DECISIONS.md](DECISIONS.md).
 
 ## 1. Local PostgreSQL
 
 Windows 11 + Rancher Desktop (WSL2, Moby, Kubernetes disabled), Docker Compose, image `postgres:18.7-bookworm`. Service `db`; port `127.0.0.1:5432`; named volume `postgres_data` mounted at `/var/lib/postgresql` (PostgreSQL 18 data directory `/var/lib/postgresql/18/docker`). Database and local user: `car_rental`. Server timezone UTC; rental UI timezone Europe/Minsk. Next.js runs on Windows.
 
-Root `compose.yaml` and `.env` exist locally according to the completed exercise; Compose and updated dependency manifests still need to be synchronized to GitHub. Compose reads `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, optional `POSTGRES_PORT` (5432). Next.js and database scripts use `DATABASE_URL`. Keep actual secrets in ignored root `.env`; commit only placeholders in `.env.example`.
+Root `compose.yaml`, dependency manifests and `.env.example` are committed in main; actual `.env` remains local and ignored. Compose reads `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, optional `POSTGRES_PORT` (5432). Next.js and database scripts use `DATABASE_URL`. Keep actual secrets in ignored root `.env`; commit only placeholders in `.env.example`.
 
 ```powershell
 docker compose up -d
@@ -117,7 +117,7 @@ The last concrete category list uses minivan; minibus/van were discussed as alte
 
 ### Money and time
 
-BYN in minor units (kopecks), integer daily rates; bigint total to avoid 32-bit multiplication overflow. Price Snapshot: booking rate copied at creation; rescheduling recalculates days and total using saved rate. Proposed duration check: `rental_days = ceil(extract(epoch from (return_at - pickup_at)) / 86400)`. Validate positive finite dates and supported ranges at server; maximum rental duration and bigint TypeScript/serialization strategy must be finalized before implementation. Buffer Time not billed. UTC storage/display conversion to Europe/Minsk, 30-minute input step. No database CHECK against now() for future start (time-dependent rule belongs to service).
+BYN in minor units (kopecks), integer daily rates; bigint total to avoid 32-bit multiplication overflow. Price Snapshot: booking rate copied at creation; rescheduling recalculates days and total using saved rate. Implemented Drizzle duration check: `rental_days = ceil(extract(epoch from (return_at - pickup_at)) / 86400)`. Validate positive finite dates and supported ranges at server. Maximum rental duration is 45 elapsed 24-hour days, inclusive, for creation and rescheduling (BR-21); enforce in Service Layer, not a database CHECK. `totalPriceMinor` maps to native TypeScript `bigint` via Drizzle `mode: "bigint"`; use `BigInt(dailyRateMinor) * BigInt(rentalDays)` for exact calculation and decimal strings at JSON boundaries. Server validation, DTO conversion and related tests are pending. Buffer Time not billed. UTC storage/display conversion to Europe/Minsk, 30-minute input step. No database CHECK against now() for future start (time-dependent rule belongs to service).
 
 ## 4. Indexes
 
@@ -157,11 +157,28 @@ Server layer handles transitions, authorization, active car checks, future dates
 
 ## 7. Drizzle integration and handoff
 
-Runtime packages: drizzle-orm, pg (node-postgres). Dev: drizzle-kit, @types/pg, dotenv, tsx. User reports successful local installation; exact versions and updated package.json/package-lock.json not yet visible in main. Phase 04.3 setup remains open until connection and CLI configuration verified.
+Phase 04.3 and 04.4 are DONE; implementation commit `e13791a` is in main. Manifest ranges: drizzle-orm ^0.45.4, drizzle-kit ^0.31.11, pg ^8.23.1, @types/pg ^8.23.1, dotenv ^18.0.10, tsx ^4.23.15 and server-only ^0.0.1. Exact resolved versions are tracked in package-lock.json.
 
-Planned paths: src/db/index.ts (server-side connection pool and Drizzle), src/db/schema/enums.ts, cars.ts, bookings.ts, index.ts (schema exports for tooling), root drizzle.config.ts, root drizzle/ (migration files).
+Implemented paths:
 
-Next: finish 04.3 (environment template, connection/CLI config, smoke test), then 04.4 implement schema; 04.5 generate and apply migrations including exclusion; 04.6 seed and read queries; 04.7 transaction and concurrency tests. No production schema has been created yet.
+- `src/db/index.ts` — server-only connection, pg Pool (5000 ms connection timeout, development reuse through globalThis), `drizzle({ client: pool, schema })`.
+- `src/db/schema/enums.ts`, `cars.ts`, `bookings.ts`, `index.ts` — shared schema and exports.
+- `drizzle.config.ts` — PostgreSQL dialect, root .env via dotenv, schema entry `./src/db/schema/index.ts`, output `./drizzle`.
+- `scripts/check-db.ts` — read-only connection smoke test and SQL generation for cars/bookings via `.toSQL()`; closes the pool after execution. `npm run db:check` uses `node --conditions=react-server --import tsx` to load the server-only module outside Next.js.
+
+Local verification (reported successful by the user): connection, TypeScript, ESLint, SQL export and runtime schema integration. Export contains four ENUM types, two tables (15 and 14 columns), two PKs, one FK with ON DELETE RESTRICT, one UNIQUE, eight CHECK constraints and three additional B-tree indexes. Export and `.toSQL()` do not execute table creation or table queries. The permanent exclusion constraint is intentionally not present in the TypeScript schema.
+
+### 8. Next iteration — Phase 04.5 SQL Migrations
+
+Continue in a new project chat. No initial project migrations have been generated or applied yet.
+
+1. Check local database state (including temporary experiment cleanup) and current Git state; do not delete the Docker volume.
+2. Generate and inspect the initial Drizzle migration and metadata.
+3. Create and inspect a tracked custom SQL migration for `btree_gist` and `bookings_no_confirmed_overlap` using the UTC-normalized expression in section 5.
+4. Apply migrations in order and verify PostgreSQL tables, ENUMs, keys, CHECKs, indexes, extension and exclusion constraint, along with migration history. Verify re-running migrations does not reapply completed migrations.
+5. Check basic exclusion boundary behavior on the real schema; keep the broader integrity/concurrent transaction matrix for Phase 04.7. Commit migration artifacts and update documentation after verification.
+
+Use tracked migrations, not `drizzle-kit push`, because the custom exclusion constraint must remain reproducible. Phase 04.6 seed data and read queries and Phase 04.7 transaction/concurrency tests remain pending.
 
 ## References
 

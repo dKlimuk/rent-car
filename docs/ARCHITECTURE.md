@@ -13,7 +13,7 @@
 - \`REQUIREMENTS.md\`
 - \`UI_UX.md\`
 
-Он фиксирует согласованные архитектурные решения, границы ответственности и правила организации кода. Документ не заменяет функциональные требования и не определяет детали схемы PostgreSQL, которые будут спроектированы в Phase 04.
+Он фиксирует согласованные архитектурные решения, границы ответственности и правила организации кода. Документ не заменяет функциональные требования; детали схемы PostgreSQL определены в DATABASE.md.
 
 ## 2. Architectural Style
 
@@ -369,7 +369,7 @@ modules/bookings/data/
 
 Drizzle table definitions live in \`src/db/schema/\`; generated SQL migrations live in the root \`drizzle/\` directory.
 
-Database schema, indexes, constraints and the concurrency-control design are specified in [DATABASE.md](DATABASE.md). Drizzle uses node-postgres (pg) and server-side connection pooling. A partial GiST exclusion constraint protects confirmed bookings; server availability checks and a shared car-row locking transaction protocol cover booking operations. Permanent migration and concurrency testing are pending.
+Database schema, indexes, constraints and the concurrency-control design are specified in [DATABASE.md](DATABASE.md). Drizzle uses node-postgres (pg) and server-side connection pooling. Phase 04.3–04.4 are complete: the server-only connection module and shared schema are implemented; the TypeScript smoke test and SQL export passed locally. Drizzle Kit and runtime Drizzle consume the same schema. The planned partial GiST exclusion constraint will protect confirmed bookings after Phase 04.5; server availability checks and a shared car-row locking transaction protocol will cover booking operations. Permanent migrations and concurrency testing are pending.
 
 ## 11. Naming and Imports
 
@@ -454,7 +454,7 @@ Testing tools are Vitest and Playwright as specified in \`PROJECT.md\`.
 The following decisions are intentionally outside this architecture baseline:
 
 - Better Auth or Auth.js.
-- PostgreSQL schema implementation and migration verification (design accepted in DATABASE.md).
+- PostgreSQL migration generation, application and physical schema verification (Drizzle schema implemented; see DATABASE.md).
 - Detailed implementation and testing of the accepted transaction and concurrency-control design (DATABASE.md).
 - Calendar's final client/server data-loading interaction.
 - Cache and revalidation policy.

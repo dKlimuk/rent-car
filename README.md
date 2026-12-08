@@ -19,7 +19,7 @@ The application allows customers to browse vehicles, check rental availability, 
 
 - Next.js Server Components
 - Next.js Server Actions
-- Drizzle ORM + node-postgres (pg; integration in progress)
+- Drizzle ORM + node-postgres (pg; connection and schema integration verified)
 - PostgreSQL 18.7 (local environment verified)
 
 ### Development Tools
@@ -51,7 +51,7 @@ Rancher Desktop is used to run PostgreSQL locally. Configure it as follows:
 - PostgreSQL data is stored in a Docker Named Volume.
 - Next.js runs locally on Windows and connects to the containerized PostgreSQL instance.
 
-Docker Desktop is not used in this project. The local Compose configuration has been tested but may not yet be present in this branch. See [DATABASE.md](docs/DATABASE.md) for the local environment, startup commands and current handoff.
+Docker Desktop is not used in this project. The local Compose configuration is committed in this branch and has been tested. See [DATABASE.md](docs/DATABASE.md) for the local environment, startup commands and current handoff.
 
 ## Getting Started
 
@@ -68,7 +68,19 @@ cd rent-car
 npm install
 ```
 
-### 3. Start the development server
+### 3. Configure and start the local database
+
+Copy `.env.example` to `.env` and set a local password and matching `DATABASE_URL` (URL-encode special characters in the connection URL). Do not overwrite an existing working `.env` or change the credentials of an initialized database unintentionally.
+
+```bash
+docker compose up -d
+docker compose ps
+npm run db:check
+```
+
+The smoke test checks the connection and generates example SELECT SQL without querying application tables. The Drizzle schema is implemented; initial and custom SQL migrations are still pending in Phase 04.5.
+
+### 4. Start the development server
 
 ```bash
 npm run dev
@@ -88,6 +100,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 | `npm run format`       | Format project files with Prettier |
 | `npm run format:check` | Check code formatting              |
 | `npx tsc --noEmit`     | Check TypeScript types             |
+| `npm run db:check`     | Check database connection and SQL generation |
 
 ## Environment Variables
 
@@ -95,9 +108,7 @@ Environment variable templates are stored in `.env.example`.
 
 For Phase 04 local Compose and database tooling, use a root `.env` file (ignored by Git). See DATABASE.md for required variable names.
 
-Currently, no environment variables are required to run the application.
-
-`DATABASE_URL` is used by database integration; local credentials and Compose variables must be configured before running database scripts. Drizzle connection setup is pending.
+Configure `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, optional `POSTGRES_PORT` (default 5432), and `DATABASE_URL` before using the database. Next.js reads its environment, and standalone scripts and Drizzle Kit load the root `.env` via dotenv.
 
 Never commit `.env`, `.env.local` or other files containing secrets.
 
@@ -114,7 +125,10 @@ car_rental/
 │   │   └── shared/       # Shared UI components
 │   ├── lib/              # Shared utilities
 │   ├── modules/          # Business modules (planned)
-│   └── db/               # Database configuration (planned)
+│   └── db/               # Connection and Drizzle schema
+├── scripts/              # Database smoke test
+├── compose.yaml
+├── drizzle.config.ts
 ├── .env.example
 ├── .gitignore
 ├── components.json
@@ -135,7 +149,7 @@ The application follows a **Modular Monolith** architecture.
 - Business logic is organized into feature-based modules.
 - Data access is separated from business logic.
 - PostgreSQL is the primary data store.
-- Drizzle ORM will provide database access.
+- Drizzle ORM provides database access; schema integration is verified. Physical SQL migrations are pending.
 
 Detailed architecture and architectural decisions are documented in `docs/`.
 

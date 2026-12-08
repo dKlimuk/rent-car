@@ -204,9 +204,10 @@ Next.js-приложение запускается локально. Опред
 - [x] Определить Primary Keys и Foreign Keys.
 - [x] Определить Constraints и Indexes.
 - [x] Установить Drizzle ORM, pg, Drizzle Kit и dev-зависимости локально (подтверждено пользователем).
-- [ ] Настроить Drizzle ORM.
-- [ ] Настроить Drizzle Kit и проверить подключение из TypeScript.
-- [ ] Реализовать схему базы данных.
+- [x] Настроить Drizzle ORM.
+- [x] Настроить Drizzle Kit и проверить подключение из TypeScript.
+- [x] Реализовать Drizzle schema: cars, bookings, ENUM, keys, CHECK constraints и B-tree indexes; проверить SQL export и интеграцию.
+- [ ] Реализовать permanent Exclusion Constraint через tracked SQL migration.
 - [ ] Создать и применить миграции.
 - [ ] Подготовить Seed Data.
 - [ ] Реализовать получение автомобилей из базы данных.
@@ -218,9 +219,9 @@ Next.js-приложение запускается локально. Опред
 
 - 04.1 Local PostgreSQL Environment — DONE (local).
 - 04.2 Database Design & ER Diagram — DONE (design and boundary experiment; see [DATABASE.md](DATABASE.md)).
-- 04.3 Drizzle ORM & Drizzle Kit — IN PROGRESS (packages installed; configuration and smoke test pending).
-- 04.4 Database Schema Implementation — next after 04.3; continue in a new project chat.
-- 04.5 SQL Migrations — pending.
+- 04.3 Drizzle ORM & Drizzle Kit — DONE (configuration and TypeScript connection smoke test verified locally).
+- 04.4 Database Schema Implementation — DONE (two tables, four ENUM types, keys, eight CHECK constraints, three additional B-tree indexes, SQL export and runtime schema integration verified locally).
+- 04.5 SQL Migrations — NEXT (new project chat): generate initial migration; create tracked custom migration for btree_gist and confirmed overlap exclusion; apply and verify physical schema. No migrations applied yet.
 - 04.6 Seed Data & Queries — pending.
 - 04.7 Transactions & Concurrency — pending.
 
@@ -551,7 +552,7 @@ Next.js-приложение запускается локально. Опред
   - Environment Variables baseline and `.env.example` added; local secrets remain excluded from Git.
   - Root `README.md` prepared.
   - Local application startup, linting, TypeScript check and Production Build verified.
-- Phase 04.1 and 04.2 completed locally/design accepted. Phase 04.3 packages installed locally; configuration and connection test pending. See DATABASE.md.
-- Next Step: finish 04.3, then implement 04.4 in a new chat. Local Compose and dependency changes still need to be synchronized to GitHub.
+- Phase 04.1–04.4 completed locally; Drizzle setup and schema source committed to main (`e13791a`). See DATABASE.md. Maximum rental duration agreed: 45 days, server-side validation pending.
+- Next Step: Phase 04.5 — SQL Migrations in a new chat. Generate and apply tracked migrations, including btree_gist and the partial exclusion constraint; verify the physical PostgreSQL schema.
 - Phase 00 and Phase 01 carry-over tasks remain open and must not be mistaken for completed work.
 - Phase 02 UI/UX baseline is complete; visual tokens can be finalized during implementation.

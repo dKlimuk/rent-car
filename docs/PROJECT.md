@@ -321,7 +321,7 @@ PostgreSQL
 
 - Детальные бизнес-правила бронирования.
 - Правила расчёта стоимости аренды.
-- Детали реализации модели данных и конкурентные тесты (дизайн согласован в DATABASE.md).
+- SQL-миграции, проверка физической схемы PostgreSQL и конкурентные тесты (Drizzle schema реализована; см. DATABASE.md).
 - Better Auth или Auth.js.
 - Nginx или Caddy.
 - Провайдер VPS.
@@ -337,5 +337,8 @@ PostgreSQL
 - Completed: Next.js App Router application, TypeScript, Tailwind CSS, shadcn/ui (Base UI), ESLint, Prettier, Environment Variables baseline, `.env.example` and root `README.md`.
 - The application runs locally; linting, TypeScript checks and Production Build have been verified.
 - Phase 04.1 and 04.2 completed: local PostgreSQL 18.7, persistence verified, database design accepted, temporary exclusion boundary experiment passed. See [DATABASE.md](DATABASE.md).
-- Phase 04.3: Drizzle and pg packages installed locally; configuration and smoke test pending. Next: finish 04.3 and start 04.4 Database Schema Implementation in a new chat.
+- Phase 04.3 completed: Drizzle ORM and Drizzle Kit configured; TypeScript connection smoke test passed locally.
+- Phase 04.4 completed: cars, bookings, four ENUM types, keys, eight CHECK constraints and three additional B-tree indexes implemented in Drizzle. SQL export and schema integration verified locally; source commit `e13791a` is in main.
+- Confirmed MVP rental limit: 45 elapsed 24-hour days per booking, excluding Buffer Time; server validation on creation and rescheduling. PostgreSQL bigint totals use TypeScript bigint; JSON boundaries use decimal strings.
+- Next: Phase 04.5 — SQL Migrations in a new project chat. Initial migration and tracked custom exclusion migration have not yet been created or applied.
 - Незавершённые организационные задачи Phase 00 and Phase 01 сохраняются в ROADMAP.md.
