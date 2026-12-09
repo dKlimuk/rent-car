@@ -369,7 +369,7 @@ modules/bookings/data/
 
 Drizzle table definitions live in \`src/db/schema/\`; generated SQL migrations live in the root \`drizzle/\` directory.
 
-Database schema, indexes, constraints and the concurrency-control design are specified in [DATABASE.md](DATABASE.md). Drizzle uses node-postgres (pg) and server-side connection pooling. Phase 04.3–04.4 are complete: the server-only connection module and shared schema are implemented; the TypeScript smoke test and SQL export passed locally. Drizzle Kit and runtime Drizzle consume the same schema. The planned partial GiST exclusion constraint will protect confirmed bookings after Phase 04.5; server availability checks and a shared car-row locking transaction protocol will cover booking operations. Permanent migrations and concurrency testing are pending.
+Database schema, indexes, constraints and the concurrency-control design are specified in [DATABASE.md](DATABASE.md). Drizzle uses node-postgres (pg) and server-side connection pooling. Phase 04.3–04.5 are complete locally: the server-only connection module and shared TypeScript schema are implemented, and the initial and custom SQL migrations have been applied and verified. Drizzle Kit and runtime Drizzle consume the same TypeScript schema. The partial GiST exclusion constraint (`bookings_no_confirmed_overlap`) is installed through tracked custom SQL with `btree_gist` and a 60-minute buffer. It is not represented in the TypeScript schema or snapshots. The complete physical schema is reproduced through the committed migration history; do not use schema push or GUI DDL changes as a substitute. Server availability checks and the shared car-row locking transaction protocol remain to be implemented and tested; seed data and read queries are next.
 
 ## 11. Naming and Imports
 
@@ -454,7 +454,7 @@ Testing tools are Vitest and Playwright as specified in \`PROJECT.md\`.
 The following decisions are intentionally outside this architecture baseline:
 
 - Better Auth or Auth.js.
-- PostgreSQL migration generation, application and physical schema verification (Drizzle schema implemented; see DATABASE.md).
+- Seed data and read queries through Drizzle (Phase 04.6).
 - Detailed implementation and testing of the accepted transaction and concurrency-control design (DATABASE.md).
 - Calendar's final client/server data-loading interaction.
 - Cache and revalidation policy.

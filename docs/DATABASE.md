@@ -1,6 +1,6 @@
 # Database Design — Phase 04
 
-Status: accepted design; Drizzle configuration and schema implemented and verified locally (Phase 04.3–04.4). Physical migrations and exclusion constraint pending. Updated 2026-12-08.
+Status: accepted design; Drizzle configuration, schema and SQL migrations implemented and verified locally (Phase 04.3–04.5). Seed data, real read queries and concurrency tests pending. Updated 2026-12-09.
 Business rules: [REQUIREMENTS.md](REQUIREMENTS.md). Decisions: [DECISIONS.md](DECISIONS.md).
 
 ## 1. Local PostgreSQL
@@ -113,7 +113,7 @@ Application explicitly updates updated_at on writes. Default now() does not auto
 | car_fuel_type | petrol, diesel, hybrid, electric, lpg |
 | booking_status | pending, confirmed, rejected, cancelled |
 
-The last concrete category list uses minivan; minibus/van were discussed as alternative identifiers, not explicitly selected. Keep minivan for now unless user decides otherwise before migration. Labels remain independent of DB identifiers.
+The initial migration fixes `minivan` as the stored identifier; labels remain independent of DB identifiers. Any future change requires a new migration.
 
 ### Money and time
 
@@ -127,7 +127,7 @@ PK and UNIQUE automatically create indexes. Initial additional B-tree indexes: b
 
 Only confirmed rows participate in the exclusion constraint. Buffer Time is fixed at 60 minutes; blocking range [pickup_at, return_at + 60 minutes). Example: return 12:00, next pickup 12:30 conflicts, 13:00 allowed if no other conflict.
 
-Migration target (tested equivalent on a temporary table):
+Implemented migration (`drizzle/0001_booking_exclusion.sql`, equivalent SQL shown without Drizzle statement-breakpoint markers):
 ```sql
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
@@ -143,9 +143,9 @@ EXCLUDE USING gist (
 ) WHERE (status = 'confirmed');
 ```
 
-Explicit UTC conversion avoids the non-immutable timestamptz + interval expression in an index. Use a tracked custom SQL migration if installed Drizzle Kit cannot express the constraint. Do not rely on schema push to manage unsupported objects.
+Explicit UTC conversion avoids the non-immutable timestamptz + interval expression in an index. The extension and exclusion constraint are installed by a tracked custom SQL migration because the installed Drizzle Kit does not express them in TypeScript schema snapshots. Do not rely on schema push to manage unsupported objects.
 
-Local temporary-table experiment: overlapping confirmed insertion rejected, insertion exactly at the buffer boundary accepted; two successful rows observed with IDs 1 and 3. ROLLBACK cleanup should be checked (no permanent tables expected). Actual permanent migration, cross-car/pending/update/cancel cases and concurrent transactions still need integration tests. SQLSTATE 23P01 is exclusion violation; map expected conflicts to safe domain error.
+The earlier temporary-table experiment and the Phase 04.5 basic checks on the actual tables cover rejection of a confirmed booking within the 60-minute buffer and acceptance exactly at the boundary. SQLSTATE 23P01 is exclusion violation; map expected conflicts to a safe domain error. Cross-car/pending/update/cancel cases and concurrent transactions still need integration tests in Phase 04.7.
 
 ## 6. Availability and concurrency
 
@@ -168,17 +168,48 @@ Implemented paths:
 
 Local verification (reported successful by the user): connection, TypeScript, ESLint, SQL export and runtime schema integration. Export contains four ENUM types, two tables (15 and 14 columns), two PKs, one FK with ON DELETE RESTRICT, one UNIQUE, eight CHECK constraints and three additional B-tree indexes. Export and `.toSQL()` do not execute table creation or table queries. The permanent exclusion constraint is intentionally not present in the TypeScript schema.
 
-### 8. Next iteration — Phase 04.5 SQL Migrations
+## 8. SQL Migrations — Phase 04.5 (DONE)
 
-Continue in a new project chat. No initial project migrations have been generated or applied yet.
+Source commit: `027f1147` on main. The following artifacts are committed:
 
-1. Check local database state (including temporary experiment cleanup) and current Git state; do not delete the Docker volume.
-2. Generate and inspect the initial Drizzle migration and metadata.
-3. Create and inspect a tracked custom SQL migration for `btree_gist` and `bookings_no_confirmed_overlap` using the UTC-normalized expression in section 5.
-4. Apply migrations in order and verify PostgreSQL tables, ENUMs, keys, CHECKs, indexes, extension and exclusion constraint, along with migration history. Verify re-running migrations does not reapply completed migrations.
-5. Check basic exclusion boundary behavior on the real schema; keep the broader integrity/concurrent transaction matrix for Phase 04.7. Commit migration artifacts and update documentation after verification.
+- `drizzle/0000_initial.sql` — four ENUM types, two business tables, two identity primary keys, one FK with ON DELETE RESTRICT, one UNIQUE, eight CHECK constraints and three additional B-tree indexes.
+- `drizzle/0001_booking_exclusion.sql` — `btree_gist` and partial GiST exclusion constraint `bookings_no_confirmed_overlap` with the UTC-normalized 60-minute buffer.
+- `drizzle/meta/0000_snapshot.json`, `0001_snapshot.json` and `_journal.json` — Drizzle schema snapshots and generation history (format version 7); the journal contains both migrations in order.
 
-Use tracked migrations, not `drizzle-kit push`, because the custom exclusion constraint must remain reproducible. Phase 04.6 seed data and read queries and Phase 04.7 transaction/concurrency tests remain pending.
+The full database is reproduced by applying the SQL migration history, not by using the TypeScript schema alone. Keep all artifacts in Git; do not edit an applied migration. Generate a new migration for future schema changes. The PostgreSQL table `drizzle.__drizzle_migrations` tracks applied migrations (id, SQL hash and generation timestamp). Re-running migrate skips already applied migrations.
+
+### 8.1. Local workflow
+
+From the repository root, with the local PostgreSQL container healthy and root .env configured:
+
+```powershell
+npm run db:generate
+npm run db:migrate
+npx drizzle-kit check
+npm run db:check
+npm run db:studio
+```
+
+Generate only when introducing schema changes; a fresh checkout with committed migrations needs `npm run db:migrate`, not a new generation. Review generated SQL before applying. For a custom migration use `npm run db:generate -- --custom --name=<name>`, then fill in its SQL and inspect the journal. `drizzle-kit check` checks migration history consistency, not database execution. Do not use `drizzle-kit push`.
+
+DBeaver Community is installed locally for database inspection and SQL execution (PostgreSQL connection: 127.0.0.1, configured POSTGRES_PORT, POSTGRES_DB and POSTGRES_USER; password from local .env). Drizzle Studio is available through the npm script; use only locally. Schema changes must remain tracked migrations, not GUI DDL.
+
+### 8.2. Local verification
+
+Based on the user's completion of the local workflow (not an independently executed test run):
+
+- Both migrations applied; two rows in the migration history, public tables, ENUM types, extension and constraints visible in PostgreSQL/DBeaver.
+- Expected physical layout: 13 PK/FK/UNIQUE/CHECK/EXCLUDE constraints (excluding NOT NULL), seven application indexes including the GiST index.
+- Manual SQL experiment: valid confirmed booking accepted; next pickup at return + 30 minutes rejected (23P01); return + 60 minutes accepted; incorrect total rejected (23514); deletion of a referenced car rejected (23503).
+- SAVEPOINT and ROLLBACK used to restore transaction state and discard test records; identity sequence increments are not rolled back.
+- Repeat migrate checked with unchanged migration history. Test data and concurrency automation are not part of this phase.
+
+### 8.3. Next iteration — Phase 04.6 Seed Data & Queries
+
+- Prepare reproducible local development seed data for cars and representative bookings as needed; do not add sample records to production schema migrations.
+- Implement and verify real Drizzle read queries against PostgreSQL, including selection, filtering and related data.
+- Keep seed strategy, sample data scope and query implementation decisions for Phase 04.6.
+- Phase 04.7 remains pending: transaction protocol, broader integrity cases and concurrent operations in independent sessions.
 
 ## References
 

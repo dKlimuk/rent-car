@@ -162,15 +162,15 @@
 
 ## ADR-018 — Relational Database Schema and Money
 
-- **Status:** Accepted; Drizzle schema implemented (Phase 04.4), physical migrations pending.
+- **Status:** Accepted; Drizzle schema and physical SQL migrations implemented and verified locally (Phase 04.4–04.5).
 - **Decision:** Two business tables cars and bookings, one-to-many, integer identity primary keys, unique slug, ON DELETE RESTRICT and car deactivation. Customer contact data remains in bookings. Auth tables deferred to Phase 08.
 - **Consequences:** PostgreSQL TEXT, ENUM, timestamptz; integer daily rates in BYN minor units, bigint total, price snapshot. Full schema, categories and constraints in [DATABASE.md](DATABASE.md). `totalPriceMinor` uses native TypeScript `bigint` (Drizzle `mode: "bigint"`); convert to decimal strings at JSON boundaries. Compute totals using `BigInt(dailyRateMinor) * BigInt(rentalDays)`. DTO implementation and tests are pending; other input limits remain open.
 
 ## ADR-019 — Booking Integrity and Availability
 
-- **Status:** Accepted design; concurrency protocol implementation/testing pending.
+- **Status:** Accepted; permanent exclusion constraint implemented and basic boundary behavior verified locally (Phase 04.5); concurrency protocol implementation/testing pending.
 - **Decision:** Partial GiST exclusion constraint with btree_gist and UTC-normalized tstzrange, only for confirmed bookings, including 60-minute preparation. Server checks availability for new pending, confirmation and rescheduling. Pending does not block.
-- **Consequences:** Temporary-table boundary experiment succeeded locally. Permanent migration and concurrent tests pending. Use a shared car-row locking protocol in transactions to serialize relevant operations; detailed protocol and SQLSTATE mapping in DATABASE.md. Custom SQL migration if needed.
+- **Consequences:** The permanent constraint is installed by `drizzle/0001_booking_exclusion.sql`, after `0000_initial.sql`. Local basic boundary checks completed; broader cross-car, pending, update/cancel and concurrent transaction cases remain pending. Use a shared car-row locking protocol in transactions to serialize relevant operations; detailed protocol and SQLSTATE mapping in DATABASE.md. Keep all SQL migrations and metadata in Git; do not modify applied migrations or use `drizzle-kit push` to manage this schema.
 
 ## ADR-020 — PostgreSQL Driver
 

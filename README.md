@@ -19,7 +19,7 @@ The application allows customers to browse vehicles, check rental availability, 
 
 - Next.js Server Components
 - Next.js Server Actions
-- Drizzle ORM + node-postgres (pg; connection and schema integration verified)
+- Drizzle ORM + node-postgres (pg; connection, schema and SQL migrations verified locally)
 - PostgreSQL 18.7 (local environment verified)
 
 ### Development Tools
@@ -75,10 +75,11 @@ Copy `.env.example` to `.env` and set a local password and matching `DATABASE_UR
 ```bash
 docker compose up -d
 docker compose ps
+npm run db:migrate
 npm run db:check
 ```
 
-The smoke test checks the connection and generates example SELECT SQL without querying application tables. The Drizzle schema is implemented; initial and custom SQL migrations are still pending in Phase 04.5.
+Wait until the database is healthy before applying migrations. The smoke test checks the connection and generates example SELECT SQL without querying application tables. The initial and custom migrations are committed and verified locally; they create the application schema and confirmed-booking exclusion constraint. Seed data is not yet implemented.
 
 ### 4. Start the development server
 
@@ -100,7 +101,13 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 | `npm run format`       | Format project files with Prettier |
 | `npm run format:check` | Check code formatting              |
 | `npx tsc --noEmit`     | Check TypeScript types             |
+| `npm run db:generate`  | Generate SQL migrations after schema changes |
+| `npm run db:migrate`   | Apply pending tracked migrations |
 | `npm run db:check`     | Check database connection and SQL generation |
+| `npm run db:studio`    | Launch local Drizzle Studio |
+| `npx drizzle-kit check` | Check migration history consistency |
+
+Review generated SQL before applying it. Commit SQL migrations and metadata together, and never edit an applied migration. Do not use `drizzle-kit push` for this project: the custom exclusion constraint is not represented in the TypeScript schema. DBeaver Community is optional for local SQL queries and physical schema inspection; see [DATABASE.md](docs/DATABASE.md).
 
 ## Environment Variables
 
@@ -117,6 +124,7 @@ Never commit `.env`, `.env.local` or other files containing secrets.
 ```text
 car_rental/
 ├── docs/                 # Project documentation
+├── drizzle/              # Tracked SQL migrations and metadata
 ├── public/               # Static assets
 ├── src/
 │   ├── app/              # Next.js routes and layouts
@@ -149,7 +157,7 @@ The application follows a **Modular Monolith** architecture.
 - Business logic is organized into feature-based modules.
 - Data access is separated from business logic.
 - PostgreSQL is the primary data store.
-- Drizzle ORM provides database access; schema integration is verified. Physical SQL migrations are pending.
+- Drizzle ORM provides database access; schema integration and physical SQL migrations are verified locally. Phase 04.5 is complete; seed data and real read queries are next (Phase 04.6).
 
 Detailed architecture and architectural decisions are documented in `docs/`.
 

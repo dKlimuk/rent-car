@@ -321,7 +321,7 @@ PostgreSQL
 
 - Детальные бизнес-правила бронирования.
 - Правила расчёта стоимости аренды.
-- SQL-миграции, проверка физической схемы PostgreSQL и конкурентные тесты (Drizzle schema реализована; см. DATABASE.md).
+- Seed Data, реальные запросы Drizzle и конкурентные тесты (миграции и физическая схема реализованы; см. DATABASE.md).
 - Better Auth или Auth.js.
 - Nginx или Caddy.
 - Провайдер VPS.
@@ -340,5 +340,6 @@ PostgreSQL
 - Phase 04.3 completed: Drizzle ORM and Drizzle Kit configured; TypeScript connection smoke test passed locally.
 - Phase 04.4 completed: cars, bookings, four ENUM types, keys, eight CHECK constraints and three additional B-tree indexes implemented in Drizzle. SQL export and schema integration verified locally; source commit `e13791a` is in main.
 - Confirmed MVP rental limit: 45 elapsed 24-hour days per booking, excluding Buffer Time; server validation on creation and rescheduling. PostgreSQL bigint totals use TypeScript bigint; JSON boundaries use decimal strings.
-- Next: Phase 04.5 — SQL Migrations in a new project chat. Initial migration and tracked custom exclusion migration have not yet been created or applied.
+- Phase 04.5 completed locally: initial and custom SQL migrations applied; physical schema and basic constraint/Buffer Time checks completed in DBeaver; repeat migration and rollback checks reported complete. Migration artifacts and npm scripts committed to main (`027f1147`).
+- Next: Phase 04.6 — Seed Data & Queries in a new project chat. Phase 04.7 — Transactions & Concurrency remains pending.
 - Незавершённые организационные задачи Phase 00 and Phase 01 сохраняются в ROADMAP.md.
