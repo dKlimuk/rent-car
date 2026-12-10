@@ -79,9 +79,22 @@ npm run db:migrate
 npm run db:check
 ```
 
-Wait until the database is healthy before applying migrations. The smoke test checks the connection and generates example SELECT SQL without querying application tables. The initial and custom migrations are committed and verified locally; they create the application schema and confirmed-booking exclusion constraint. Seed data is not yet implemented.
+Wait until the database is healthy before applying migrations. The smoke test checks the connection and generates example SELECT SQL without querying application tables. The initial and custom migrations are committed and verified locally; they create the application schema and confirmed-booking exclusion constraint. Development seed and read-query exercises are implemented (Phase 04.6).
 
-### 4. Start the development server
+### 4. Optional: populate a fresh local development database
+
+After applying migrations, explicitly set `ALLOW_DEV_SEED=true` in the ignored root `.env` (the template defaults to false). Use only the local Compose database; never run development seeding against production or shared databases.
+
+```bash
+npx tsx scripts/seed/validate.ts
+npm run db:seed
+npm run db:queries
+npm run db:queries:advanced
+```
+
+The seed inserts 15 cars and 30 fictional bookings in a single transaction. Both business tables must be empty. A repeated run against a populated database exits with an error without adding or deleting rows. There is no automatic reset. Set `ALLOW_DEV_SEED=false` again after seeding. Booking dates are generated relative to the day of seeding in Europe/Minsk; existing rows do not shift. See [DATABASE.md](docs/DATABASE.md) for the safety checks and expected counts.
+
+### 5. Start the development server
 
 ```bash
 npm run dev
@@ -91,21 +104,25 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## Available Scripts
 
-| Command                | Description                        |
-| ---------------------- | ---------------------------------- |
-| `npm run dev`          | Start development server           |
-| `npm run build`        | Create production build            |
-| `npm run start`        | Start production server            |
-| `npm run lint`         | Run ESLint                         |
-| `npm run lint:fix`     | Automatically fix ESLint issues    |
-| `npm run format`       | Format project files with Prettier |
-| `npm run format:check` | Check code formatting              |
-| `npx tsc --noEmit`     | Check TypeScript types             |
-| `npm run db:generate`  | Generate SQL migrations after schema changes |
-| `npm run db:migrate`   | Apply pending tracked migrations |
-| `npm run db:check`     | Check database connection and SQL generation |
-| `npm run db:studio`    | Launch local Drizzle Studio |
-| `npx drizzle-kit check` | Check migration history consistency |
+| Command                            | Description                                             |
+| ---------------------------------- | ------------------------------------------------------- |
+| `npm run dev`                      | Start development server                                |
+| `npm run build`                    | Create production build                                 |
+| `npm run start`                    | Start production server                                 |
+| `npm run lint`                     | Run ESLint                                              |
+| `npm run lint:fix`                 | Automatically fix ESLint issues                         |
+| `npm run format`                   | Format project files with Prettier                      |
+| `npm run format:check`             | Check code formatting                                   |
+| `npx tsc --noEmit`                 | Check TypeScript types                                  |
+| `npm run db:generate`              | Generate SQL migrations after schema changes            |
+| `npm run db:migrate`               | Apply pending tracked migrations                        |
+| `npm run db:check`                 | Check database connection and SQL generation            |
+| `npm run db:studio`                | Launch local Drizzle Studio                             |
+| `npx tsx scripts/seed/validate.ts` | Validate development fixtures without DB access         |
+| `npm run db:seed`                  | Seed empty local business tables (explicit opt-in)      |
+| `npm run db:queries`               | Run basic read-query exercises                          |
+| `npm run db:queries:advanced`      | Run filtering, sorting, joins and aggregation exercises |
+| `npx drizzle-kit check`            | Check migration history consistency                     |
 
 Review generated SQL before applying it. Commit SQL migrations and metadata together, and never edit an applied migration. Do not use `drizzle-kit push` for this project: the custom exclusion constraint is not represented in the TypeScript schema. DBeaver Community is optional for local SQL queries and physical schema inspection; see [DATABASE.md](docs/DATABASE.md).
 
@@ -116,6 +133,8 @@ Environment variable templates are stored in `.env.example`.
 For Phase 04 local Compose and database tooling, use a root `.env` file (ignored by Git). See DATABASE.md for required variable names.
 
 Configure `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, optional `POSTGRES_PORT` (default 5432), and `DATABASE_URL` before using the database. Next.js reads its environment, and standalone scripts and Drizzle Kit load the root `.env` via dotenv.
+
+`ALLOW_DEV_SEED` defaults to false in the template. Enable it only for intentional local development seeding.
 
 Never commit `.env`, `.env.local` or other files containing secrets.
 
@@ -134,7 +153,11 @@ car_rental/
 │   ├── lib/              # Shared utilities
 │   ├── modules/          # Business modules (planned)
 │   └── db/               # Connection and Drizzle schema
-├── scripts/              # Database smoke test
+├── scripts/              # Database tooling and learning exercises
+│   ├── check-db.ts       # Connection smoke test
+│   ├── seed.ts           # Guarded development seed
+│   ├── seed/             # Fixtures and validation
+│   └── queries/          # Basic and advanced read queries
 ├── compose.yaml
 ├── drizzle.config.ts
 ├── .env.example
@@ -157,7 +180,7 @@ The application follows a **Modular Monolith** architecture.
 - Business logic is organized into feature-based modules.
 - Data access is separated from business logic.
 - PostgreSQL is the primary data store.
-- Drizzle ORM provides database access; schema integration and physical SQL migrations are verified locally. Phase 04.5 is complete; seed data and real read queries are next (Phase 04.6).
+- Drizzle ORM provides database access; schema integration, physical SQL migrations, development seed and read-query exercises are verified locally (Phase 04.6 complete). Phase 04.7 — Transactions & Concurrency is next.
 
 Detailed architecture and architectural decisions are documented in `docs/`.
 
