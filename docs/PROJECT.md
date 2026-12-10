@@ -321,7 +321,7 @@ PostgreSQL
 
 - Детальные бизнес-правила бронирования.
 - Правила расчёта стоимости аренды.
-- Seed Data, реальные запросы Drizzle и конкурентные тесты (миграции и физическая схема реализованы; см. DATABASE.md).
+- Реализация и тестирование конкурентных транзакций (Phase 04.7); миграции, development Seed Data и учебные read queries реализованы, см. DATABASE.md.
 - Better Auth или Auth.js.
 - Nginx или Caddy.
 - Провайдер VPS.
@@ -341,5 +341,6 @@ PostgreSQL
 - Phase 04.4 completed: cars, bookings, four ENUM types, keys, eight CHECK constraints and three additional B-tree indexes implemented in Drizzle. SQL export and schema integration verified locally; source commit `e13791a` is in main.
 - Confirmed MVP rental limit: 45 elapsed 24-hour days per booking, excluding Buffer Time; server validation on creation and rescheduling. PostgreSQL bigint totals use TypeScript bigint; JSON boundaries use decimal strings.
 - Phase 04.5 completed locally: initial and custom SQL migrations applied; physical schema and basic constraint/Buffer Time checks completed in DBeaver; repeat migration and rollback checks reported complete. Migration artifacts and npm scripts committed to main (`027f1147`).
-- Next: Phase 04.6 — Seed Data & Queries in a new project chat. Phase 04.7 — Transactions & Concurrency remains pending.
+- Phase 04.6 — Seed Data & Queries completed locally (2026-12-10); implementation commit `74f10e6e` is in main. Deterministic development seed (15 cars, 30 bookings), validation, guarded transactional insertion and basic/advanced Drizzle read queries are implemented. All local checks reported successful by the user. See [DATABASE.md](DATABASE.md).
+- Next: Phase 04.7 — Transactions & Concurrency in a new project chat. Server availability checks, shared car-row locking protocol and broader integrity/concurrency tests remain pending.
 - Незавершённые организационные задачи Phase 00 and Phase 01 сохраняются в ROADMAP.md.
