@@ -1,6 +1,6 @@
 # Database Design — Phase 04
 
-Status: accepted design; Drizzle configuration, schema and SQL migrations implemented and verified locally (Phase 04.3–04.5). Seed data, real read queries and concurrency tests pending. Updated 2026-12-09.
+Status: accepted design; Drizzle configuration, schema, SQL migrations, development seed and real read-query exercises implemented and verified locally (Phase 04.3–04.6; user-reported runtime checks). Transaction protocol and concurrency tests pending. Updated 2026-12-10.
 Business rules: [REQUIREMENTS.md](REQUIREMENTS.md). Decisions: [DECISIONS.md](DECISIONS.md).
 
 ## 1. Local PostgreSQL
@@ -204,12 +204,48 @@ Based on the user's completion of the local workflow (not an independently execu
 - SAVEPOINT and ROLLBACK used to restore transaction state and discard test records; identity sequence increments are not rolled back.
 - Repeat migrate checked with unchanged migration history. Test data and concurrency automation are not part of this phase.
 
-### 8.3. Next iteration — Phase 04.6 Seed Data & Queries
+## 9. Seed Data & Queries — Phase 04.6 (DONE)
 
-- Prepare reproducible local development seed data for cars and representative bookings as needed; do not add sample records to production schema migrations.
-- Implement and verify real Drizzle read queries against PostgreSQL, including selection, filtering and related data.
-- Keep seed strategy, sample data scope and query implementation decisions for Phase 04.6.
-- Phase 04.7 remains pending: transaction protocol, broader integrity cases and concurrent operations in independent sessions.
+Implementation commit: `74f10e6e` on main. No schema changes, new migrations or dependencies.
+
+### 9.1. Development seed strategy
+
+- Handcrafted TypeScript fixtures using Drizzle inferred insert types; no Faker or separate seed library. Sample data is not part of schema migrations or production deployment.
+- 15 physical cars (13 active, 2 inactive), all five categories, five fuel types and both transmissions; two Camry units have distinct slugs. Images use `public/images/cars/placeholder.svg`.
+- 30 bookings: 12 confirmed, 10 pending, 4 rejected, 4 cancelled. Fixtures include historical and future periods, overlapping pending requests, an existing pending overlapping a later confirmed booking, separate cars with the same model, confirmed periods exactly 60 minutes apart, sub-day and 25-hour rentals, a 45-day rental, historical price snapshot, nullable contacts/comments and cars without bookings.
+- `scripts/seed/cars.ts` exports `carSeedData`; `scripts/seed/bookings.ts` exports `getSeedBaseDate` and `createBookingSeedData`. The default base date is the start of the current day in Europe/Minsk (UTC+03:00 for contemporary seed dates). The same base date gives the same fixture values; identity IDs may differ. Offsets and duration are seed-only inputs, not application or database fields. Existing records do not move when time passes.
+- Rental days and bigint totals are calculated from the period and saved rate. Historical timestamps are synthesized; contact data is fictional, with non-routable test phone numbers and example.invalid email addresses.
+- `scripts/seed/validate.ts` checks counts, slugs, references, positive values, dates, duration, money, representative overlaps and reproducibility with `node:assert/strict`. It is a standalone fixture check, not production service validation.
+
+### 9.2. Execution and safety
+
+Use the local Docker Compose database with migrations already applied. In the ignored root `.env`, explicitly set `ALLOW_DEV_SEED=true` only for local development; `.env.example` keeps it false.
+
+```powershell
+npm run db:check
+npx tsx scripts/seed/validate.ts
+npm run db:seed
+npm run db:queries
+npm run db:queries:advanced
+```
+
+`scripts/seed.ts` rejects NODE_ENV=production, missing opt-in or unexpected DATABASE_URL (loopback 127.0.0.1, database and user car_rental, configured POSTGRES_PORT, no URL query/hash). This is an accidental-use guard, not proof of database identity behind a tunnel. Do not use it against production or shared databases.
+
+Empty Database Only: both business tables must be empty. A READ COMMITTED transaction takes SHARE ROW EXCLUSIVE table locks with NOWAIT before checking emptiness, inserts cars, obtains id/slug through RETURNING, maps carSlug to generated carId and inserts bookings. A failure rolls back inserted rows; generated identity sequences need not roll back. Locks release when the transaction ends. The pool is closed and errors set a nonzero exit code. Repeated seeding of a populated database is deliberately rejected; no automatic deletion, truncate, reset or upsert. Seed table locking is not the application booking concurrency protocol.
+
+### 9.3. Read-query exercises
+
+- `scripts/queries/basic.ts` (`npm run db:queries`): full/partial SELECT, WHERE/eq, active catalog, lookup by slug, ORDER BY and LIMIT; inspect parameterized SQL with toSQL().
+- `scripts/queries/advanced.ts` (`npm run db:queries:advanced`): AND/OR, inclusive price range, stable sorting, pending bookings with cars via INNER JOIN, cars without bookings via LEFT JOIN/IS NULL, status counts and per-car counts via COUNT/GROUP BY (COUNT(bookings.id) preserves zero counts).
+- These are standalone read-only learning scripts using the existing server-only db module, not final module query functions. Price/transmission filtering is an exercise, not an expansion of MVP requirements. No public contact data is selected in these examples.
+
+### 9.4. Verification
+
+Source artifacts and npm scripts reviewed in main. User reported all local final checks successful on 2026-12-10: formatting, ESLint, TypeScript, DB connection, fixture validation, seed execution and repeat-run rejection, basic/advanced queries, DBeaver counts (15 cars, 13 active, 2 inactive; 30 bookings with the status distribution above), and Git secret exclusion. The assistant reviewed source, not the user's running database.
+
+### 9.5. Next iteration — Phase 04.7 Transactions & Concurrency
+
+Implement and verify the accepted availability and car-row locking protocol (section 6) in small practical exercises, including independent sessions, race conditions, rollback, confirmed overlap and Buffer Time boundary cases, pending creation/confirmation, cross-car independence, updates and cancellation. The permanent exclusion constraint remains a database safeguard. Production Service Layer integration, DTOs and remaining validation are not declared complete by the seed/read-query phase.
 
 ## References
 
