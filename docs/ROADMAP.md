@@ -209,8 +209,8 @@ Next.js-приложение запускается локально. Опред
 - [x] Реализовать Drizzle schema: cars, bookings, ENUM, keys, CHECK constraints и B-tree indexes; проверить SQL export и интеграцию.
 - [x] Реализовать permanent Exclusion Constraint через tracked SQL migration.
 - [x] Создать и применить миграции; проверить физическую схему, основные ограничения, rollback и повторное применение.
-- [ ] Подготовить Seed Data.
-- [ ] Реализовать получение автомобилей из базы данных.
+- [x] Подготовить воспроизводимые development Seed Data, проверку и безопасное транзакционное наполнение пустой БД.
+- [x] Реализовать и проверить получение автомобилей и бронирований из БД через учебные Drizzle read queries (SELECT, фильтрация, сортировка, JOIN, агрегирование).
 - [ ] Изучить транзакции.
 - [x] Спроектировать механизм предотвращения конфликтующих бронирований; проверить границу Buffer Time на временной таблице.
 - [ ] Реализовать и проверить конкурентные транзакции и полный набор сценариев целостности.
@@ -222,8 +222,8 @@ Next.js-приложение запускается локально. Опред
 - 04.3 Drizzle ORM & Drizzle Kit — DONE (configuration and TypeScript connection smoke test verified locally).
 - 04.4 Database Schema Implementation — DONE (two tables, four ENUM types, keys, eight CHECK constraints, three additional B-tree indexes, SQL export and runtime schema integration verified locally).
 - 04.5 SQL Migrations — DONE (local; migration artifacts and npm scripts in `027f1147`). Initial and custom migrations applied; physical schema, basic exclusion boundary, CHECK and FK behavior, rollback and repeat migration verified in the local workflow.
-- 04.6 Seed Data & Queries — NEXT (new project chat): reproducible development seed data and real Drizzle read queries.
-- 04.7 Transactions & Concurrency — pending.
+- 04.6 Seed Data & Queries — DONE (local; implementation in `74f10e6e`). Development seed: 15 cars, 30 bookings; validation, guarded atomic insertion, repeat-run rejection, basic and advanced read queries verified locally (user-reported). See [DATABASE.md](DATABASE.md).
+- 04.7 Transactions & Concurrency — NEXT (new project chat): ACID/isolation, shared car-row locking, availability checks, broader integrity cases and concurrent operations in independent sessions.
 
 ### Deliverables
 
@@ -554,6 +554,7 @@ Next.js-приложение запускается локально. Опред
   - Local application startup, linting, TypeScript check and Production Build verified.
 - Phase 04.1–04.4 completed locally; Drizzle setup and schema source committed to main (`e13791a`). See DATABASE.md. Maximum rental duration agreed: 45 days, server-side validation pending.
 - Phase 04.5 completed locally; initial and custom migration artifacts committed to main (`027f1147`). See DATABASE.md for verification scope and commands.
-- Next Step: Phase 04.6 — Seed Data & Queries in a new chat. Phase 04.7 transaction and concurrency testing remains pending.
+- Phase 04.6 completed locally (2026-12-10); seed and read-query implementation committed to main (`74f10e6e`). All final local checks reported successful. No new dependencies or schema migrations.
+- Next Step: Phase 04.7 — Transactions & Concurrency in a new chat. Full Phase 04 remains open until the transaction protocol and concurrency checks are complete.
 - Phase 00 and Phase 01 carry-over tasks remain open and must not be mistaken for completed work.
 - Phase 02 UI/UX baseline is complete; visual tokens can be finalized during implementation.
