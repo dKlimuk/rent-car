@@ -1,7 +1,7 @@
 # Car Rental — Architecture Decision Records
 
-- Version: 1.1
-- Date: 2026-12-07
+- Version: 1.2
+- Date: 2026-12-10
 - Status: accepted baseline for Phase 03–04
 
 Этот документ фиксирует значимые архитектурные решения. Функциональные требования остаются в \`REQUIREMENTS.md\`, подробная архитектура — в \`ARCHITECTURE.md\`.
@@ -183,3 +183,10 @@
 - **Status:** Accepted (2026-12-08); validation implementation pending.
 - **Decision:** One booking may cover at most 45 elapsed 24-hour days. The same limit applies to creation and rescheduling; Buffer Time is excluded.
 - **Consequences:** Enforce in the Service Layer using a named constant such as `MAX_RENTAL_DAYS = 45`, with boundary tests. Do not introduce a database CHECK for this changeable business policy. Existing positive-duration and rental-day consistency constraints remain unchanged. See BR-21 in [REQUIREMENTS.md](REQUIREMENTS.md).
+
+## ADR-022 — Development Seed Strategy
+
+- **Status:** Accepted and implemented (2026-12-10, Phase 04.6; source commit `74f10e6e`). Local checks reported successful.
+- **Decision:** Handcrafted, deterministic TypeScript fixtures using Drizzle inferred insert types, separate from schema migrations and production deployment. Seed only empty local business tables after explicit opt-in; no destructive reset or automatic seeding.
+- **Rationale:** Small representative datasets support reproducible learning exercises and realistic booking scenarios without extra dependencies or accidental data loss.
+- **Consequences:** `scripts/seed.ts` checks environment and local URL, locks both tables within a READ COMMITTED transaction, inserts cars with RETURNING, maps slugs to generated IDs, inserts bookings and closes the pool. Repeated runs on nonempty tables fail. Fixture validation is a separate command. Dates depend on a single base date; generated IDs are not fixed. Production catalog provisioning remains a separate future decision. See [DATABASE.md](DATABASE.md).
