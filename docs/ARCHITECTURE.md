@@ -369,7 +369,7 @@ modules/bookings/data/
 
 Drizzle table definitions live in \`src/db/schema/\`; generated SQL migrations live in the root \`drizzle/\` directory.
 
-Database schema, indexes, constraints and the concurrency-control design are specified in [DATABASE.md](DATABASE.md). Drizzle uses node-postgres (pg) and server-side connection pooling. Phase 04.3–04.5 are complete locally: the server-only connection module and shared TypeScript schema are implemented, and the initial and custom SQL migrations have been applied and verified. Drizzle Kit and runtime Drizzle consume the same TypeScript schema. The partial GiST exclusion constraint (`bookings_no_confirmed_overlap`) is installed through tracked custom SQL with `btree_gist` and a 60-minute buffer. It is not represented in the TypeScript schema or snapshots. The complete physical schema is reproduced through the committed migration history; do not use schema push or GUI DDL changes as a substitute. Server availability checks and the shared car-row locking transaction protocol remain to be implemented and tested; seed data and read queries are next.
+Database schema, indexes, constraints and the concurrency-control design are specified in [DATABASE.md](DATABASE.md). Drizzle uses node-postgres (pg) and server-side connection pooling. Phase 04.3–04.5 are complete locally: the server-only connection module and shared TypeScript schema are implemented, and the initial and custom SQL migrations have been applied and verified. Drizzle Kit and runtime Drizzle consume the same TypeScript schema. The partial GiST exclusion constraint (`bookings_no_confirmed_overlap`) is installed through tracked custom SQL with `btree_gist` and a 60-minute buffer. It is not represented in the TypeScript schema or snapshots. The complete physical schema is reproduced through the committed migration history; do not use schema push or GUI DDL changes as a substitute. Phase 04.6 is complete locally (implementation commit `74f10e6e`): development seed, standalone fixture validation and basic/advanced real Drizzle read queries are implemented under `scripts/`, reusing the server-only db module. Seed uses guarded atomic insertion into empty local business tables; sample data is not part of schema migrations or production deployment. These exercises do not replace the planned feature-module Data Access and Service Layer. Server availability checks and the shared car-row locking transaction protocol remain to be implemented and tested in Phase 04.7.
 
 ## 11. Naming and Imports
 
@@ -454,7 +454,6 @@ Testing tools are Vitest and Playwright as specified in \`PROJECT.md\`.
 The following decisions are intentionally outside this architecture baseline:
 
 - Better Auth or Auth.js.
-- Seed data and read queries through Drizzle (Phase 04.6).
 - Detailed implementation and testing of the accepted transaction and concurrency-control design (DATABASE.md).
 - Calendar's final client/server data-loading interaction.
 - Cache and revalidation policy.
