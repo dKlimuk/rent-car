@@ -16,7 +16,9 @@
     "db:studio": "drizzle-kit studio",
     "db:seed": "node --conditions=react-server --import tsx scripts/seed.ts",
     "db:queries": "node --conditions=react-server --import tsx scripts/queries/basic.ts",
-    "db:queries:advanced": "node --conditions=react-server --import tsx scripts/queries/advanced.ts"
+    "db:queries:advanced": "node --conditions=react-server --import tsx scripts/queries/advanced.ts",
+    "db:queries:availability": "node --conditions=react-server --import tsx scripts/queries/availability.ts",
+    "db:transactions:mutations": "node --conditions=react-server --import tsx scripts/transactions/mutations.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
