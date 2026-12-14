@@ -122,9 +122,7 @@
       "uniqueConstraints": {
         "cars_slug_unique": {
           "name": "cars_slug_unique",
-          "columns": [
-            "slug"
-          ],
+          "columns": ["slug"],
           "nullsNotDistinct": false
         }
       },
@@ -306,13 +304,9 @@
         "bookings_car_id_cars_id_fk": {
           "name": "bookings_car_id_cars_id_fk",
           "tableFrom": "bookings",
-          "columnsFrom": [
-            "car_id"
-          ],
+          "columnsFrom": ["car_id"],
           "tableTo": "cars",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         }
@@ -349,42 +343,22 @@
     "public.booking_status": {
       "name": "booking_status",
       "schema": "public",
-      "values": [
-        "pending",
-        "confirmed",
-        "rejected",
-        "cancelled"
-      ]
+      "values": ["pending", "confirmed", "rejected", "cancelled"]
     },
     "public.car_category": {
       "name": "car_category",
       "schema": "public",
-      "values": [
-        "compact",
-        "midsize",
-        "business",
-        "suv",
-        "minivan"
-      ]
+      "values": ["compact", "midsize", "business", "suv", "minivan"]
     },
     "public.car_fuel_type": {
       "name": "car_fuel_type",
       "schema": "public",
-      "values": [
-        "petrol",
-        "diesel",
-        "hybrid",
-        "electric",
-        "lpg"
-      ]
+      "values": ["petrol", "diesel", "hybrid", "electric", "lpg"]
     },
     "public.car_transmission": {
       "name": "car_transmission",
       "schema": "public",
-      "values": [
-        "manual",
-        "automatic"
-      ]
+      "values": ["manual", "automatic"]
     }
   },
   "schemas": {},

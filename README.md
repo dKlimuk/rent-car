@@ -208,7 +208,7 @@ Detailed architecture and architectural decisions are documented in `docs/`.
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Application architecture                   |
 | [DECISIONS.md](docs/DECISIONS.md)       | Architecture Decision Records              |
 | [ROADMAP.md](docs/ROADMAP.md)           | Development phases and progress            |
-| [DATABASE.md](docs/DATABASE.md) | Database schema, integrity and local setup |
+| [DATABASE.md](docs/DATABASE.md)         | Database schema, integrity and local setup |
 | [UI_UX.md](docs/UI_UX.md)               | User flows and UI/UX design                |
 
 ## Deployment

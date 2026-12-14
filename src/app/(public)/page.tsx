@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 
 export default function Home() {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-10 px-6 py-12">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-6 py-12">
       <header className="space-y-3">
         <p className="text-sm font-medium text-primary">Car Rental</p>
 
@@ -98,6 +98,6 @@ export default function Home() {
           </CardFooter>
         </Card>
       </section>
-    </main>
+    </div>
   );
 }
