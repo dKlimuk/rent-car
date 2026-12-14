@@ -128,4 +128,4 @@ User explicitly proposed separate Car Details and Booking Page, query-based pres
 
 ## 10. Definition of Done
 
-Sitemap, principal User Flows, screen sketches, component candidates and responsive concept documented. Next step: Phase 03 — Architecture & Project Setup, after review and transfer of documents to Git. Phase 00 organizational tasks remain open until actually completed.
+Sitemap, principal User Flows, screen sketches, component candidates and responsive concept documented. Next step: 05.1 — Frontend Architecture & Implementation Planning. Phase 03 is complete; Phase 04.7 implementation exists but final verification remains open. Review working UX assumptions, visual tokens and component choices during Phase 05. Phase 00 organizational tasks remain open until actually completed.

@@ -57,7 +57,7 @@ erDiagram
     }
 ```
 
-One physical car has zero or more bookings; each booking belongs to one car. No separate customers, availability, brands, categories, payments, locations, images or audit-history tables for MVP. User/Auth schema is deferred to Phase 08.
+One physical car has zero or more bookings; each booking belongs to one car. No separate customers, availability, brands, categories, payments, locations, images or audit-history tables for MVP. User/Auth schema is deferred to Phase 07.
 
 ## 3. Physical schema
 
@@ -280,7 +280,7 @@ The locking script has no npm alias in the current package.json. The create scri
 
 Final local results, final Code Review and confirmation of proposed policies are outstanding. Inactive-car confirmation/rescheduling, expired pending confirmation and cancellation of started confirmed rentals require product agreement; current behavior is conservative. Boundary validation, authorization, public calendar queries, DTO serialization and application integration remain future work. Future car availability updates must follow the same locking protocol.
 
-The user deferred the detailed 04.7.7 architecture/code walkthrough. Phase 05 initial VPS planning may proceed without claiming Phase 04 verification complete. Close outstanding checks before deployment acceptance.
+The user deferred the detailed 04.7.7 architecture/code walkthrough. Phase 05 Frontend Development may proceed without claiming Phase 04 verification complete. Close outstanding verification, review and open business policies before accepting Phase 06 Booking Module integration. Local containerization is planned for Phase 09 and public VPS deployment for Phase 10.
 
 ## References
 

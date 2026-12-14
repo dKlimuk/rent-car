@@ -9,7 +9,7 @@
 - Incremental Development.
 - Learning First.
 - MVP First.
-- Early Deployment.
+- Local MVP First: functional and tested local MVP before containerization and public deployment.
 - Production-oriented Development.
 - Documentation-driven Development.
 
@@ -27,20 +27,20 @@
 
 ## 2. Roadmap Overview
 
-| Phase | Name                         | Status      |
-| ----- | ---------------------------- | ----------- |
-| 00    | Project Initiation           | IN PROGRESS |
-| 01    | Discovery & Requirements     | TODO        |
-| 02    | UI/UX & Wireframing           | DONE        |
-| 03    | Architecture & Project Setup | DONE        |
-| 04    | Database & Drizzle           | IN PROGRESS |
-| 05    | Initial VPS Deployment       | TODO        |
-| 06    | Frontend Development         | TODO        |
-| 07    | Backend & Booking Logic      | TODO        |
-| 08    | Admin & Authentication       | TODO        |
-| 09    | Testing & Quality            | TODO        |
-| 10    | CI/CD & Production           | TODO        |
-| 11    | Post-MVP Improvements        | DEFERRED    |
+| Phase | Name | Status |
+| --- | --- | --- |
+| 00 | Project Initiation | IN PROGRESS |
+| 01 | Discovery & Requirements | TODO |
+| 02 | UI/UX & Wireframing | DONE |
+| 03 | Architecture & Project Setup | DONE |
+| 04 | Database & Drizzle | IN PROGRESS |
+| 05 | Frontend Development | IN PROGRESS |
+| 06 | Backend & Booking Logic | TODO |
+| 07 | Authentication & Authorization | TODO |
+| 08 | Testing & Quality | TODO |
+| 09 | Containerization & Local Deployment | TODO |
+| 10 | VPS Deployment, CI/CD & Production | TODO |
+| 11 | Post-MVP Improvements | DEFERRED |
 
 ## Phase 00 — Project Initiation
 
@@ -239,50 +239,7 @@ Next.js-приложение запускается локально. Опред
 
 Приложение подключается к PostgreSQL через Drizzle ORM. База данных может быть воспроизведена с помощью миграций и заполнена тестовыми данными.
 
-## Phase 05 — Initial VPS Deployment
-
-### Goal
-
-Выполнить первый самостоятельный деплой приложения на VPS до завершения основной функциональности.
-
-### Tasks
-
-- [ ] Выбрать VPS-провайдера.
-- [ ] Создать сервер с Ubuntu LTS.
-- [ ] Настроить SSH-доступ.
-- [ ] Настроить пользователя для администрирования.
-- [ ] Настроить базовую безопасность сервера.
-- [ ] Настроить Firewall.
-- [ ] Установить Docker Engine на Ubuntu VPS.
-- [ ] Настроить Docker Compose.
-- [ ] Создать Dockerfile для Next.js.
-- [ ] Изучить Multi-stage Builds.
-- [ ] Настроить Production Docker Compose.
-- [ ] Настроить Docker Networks.
-- [ ] Настроить PostgreSQL Persistent Volume.
-- [ ] Настроить Production Environment Variables.
-- [ ] Выполнить миграции базы данных.
-- [ ] Развернуть Next.js-приложение.
-- [ ] Настроить Reverse Proxy.
-- [ ] Настроить DNS.
-- [ ] Настроить HTTPS.
-- [ ] Проверить доступность приложения.
-- [ ] Проверить сохранность данных при перезапуске контейнеров.
-- [ ] Задокументировать процесс деплоя.
-
-### Deliverables
-
-- Dockerfile
-- Production Docker Compose Configuration
-- Configured VPS
-- HTTPS
-- DEPLOYMENT.md
-
-### Definition of Done
-
-Приложение доступно через интернет по HTTPS. Next.js и PostgreSQL работают на VPS в контейнерах. База данных не доступна напрямую из интернета.
-
-## Phase 06 — Frontend Development
+## Phase 05 — Frontend Development
 
 ### Goal
 
@@ -312,6 +269,10 @@ Next.js-приложение запускается локально. Опред
 - [ ] Реализовать Responsive Design.
 - [ ] Проверить базовую доступность интерфейса.
 
+### Iterations
+
+- 05.1 Frontend Architecture & Implementation Planning — NEXT; review UI/UX, requirements, existing components and source structure before implementation.
+
 ### Deliverables
 
 - Public Layout
@@ -324,17 +285,18 @@ Next.js-приложение запускается локально. Опред
 
 Пользователь может просматривать реальные данные автомобилей, использовать фильтры, выбирать даты и взаимодействовать с формой бронирования. Полноценная серверная обработка бронирований реализуется на следующем этапе.
 
-## Phase 07 — Backend & Booking Logic
+## Phase 06 — Backend & Booking Logic
 
 ### Goal
 
 Реализовать серверную бизнес-логику бронирования автомобилей.
 
-Reuse the Phase 04.7 transaction core; existing implementation is not a request to duplicate it. Finish review, boundary integration, remaining application functionality and tests.
+Reuse the Phase 04.7 transaction core; do not reimplement existing operations. Complete outstanding local verification, Code Review and business-policy agreement before accepting its integration in Phase 06. Implement boundary validation, DTO serialization, public calendar queries, Server Actions and remaining functionality; protect admin operations in Phase 07.
 
 ### Tasks
 
-- [ ] Реализовать Service Layer.
+- [ ] Завершить оставшиеся проверки Phase 04.7 и согласовать открытые бизнес-правила.
+- [ ] Интегрировать существующий Service Layer и транзакционное ядро (не дублировать реализацию).
 - [ ] Реализовать получение данных автомобиля.
 - [ ] Реализовать серверную проверку дат.
 - [ ] Реализовать проверку доступности автомобиля.
@@ -364,7 +326,7 @@ Reuse the Phase 04.7 transaction core; existing implementation is not a request 
 
 Пользователь может отправить заявку на бронирование. Заявка сохраняется в базе данных. Стоимость и доступность проверяются на сервере. Реализованы механизмы предотвращения конфликтующих подтверждённых бронирований.
 
-## Phase 08 — Admin & Authentication
+## Phase 07 — Authentication & Authorization
 
 ### Goal
 
@@ -405,7 +367,7 @@ Reuse the Phase 04.7 transaction core; existing implementation is not a request 
 
 Основной пользовательский и административный сценарии работают end-to-end.
 
-## Phase 09 — Testing & Quality
+## Phase 08 — Testing & Quality
 
 ### Goal
 
@@ -446,14 +408,70 @@ Reuse the Phase 04.7 transaction core; existing implementation is not a request 
 
 Тестирование выполняется также на предыдущих этапах, а не только в рамках данной фазы.
 
-## Phase 10 — CI/CD & Production
+## Phase 09 — Containerization & Local Deployment
 
 ### Goal
 
-Автоматизировать доставку приложения и подготовить его к самостоятельной эксплуатации.
+После реализации и проверки локального MVP создать воспроизводимое production-like окружение в существующем Rancher Desktop (Windows 11 / WSL2 / Moby), без аренды VPS, дополнительной VM, нового WSL-дистрибутива или Kubernetes.
 
 ### Tasks
 
+- [ ] Изучить Linux Basics и Bash в отдельном непривилегированном учебном контейнере; не изменять служебное окружение Rancher Desktop.
+- [ ] Углубить понимание Docker Engine, images, containers, layers и build cache.
+- [ ] Создать Dockerfile Next.js и .dockerignore; изучить multi-stage builds, standalone output и non-root runtime.
+- [ ] Создать отдельный production-like Docker Compose project: Next.js, PostgreSQL и Nginx.
+- [ ] Настроить Docker Networks, внутренний Docker DNS, loopback-only опубликованные порты, отдельные secrets и environment variables.
+- [ ] Настроить отдельный PostgreSQL persistent volume и проверить сохранность данных при пересоздании контейнеров.
+- [ ] Выполнить существующие tracked SQL migrations на отдельной лабораторной БД; не использовать development seed или проверочные скрипты против production.
+- [ ] Настроить Nginx reverse proxy, HTTP и локальный HTTPS с тестовым сертификатом; не менять системное хранилище доверия или hosts без разрешения.
+- [ ] Проверить доступность приложения локально, health checks, logs и отсутствие опубликованного порта БД.
+- [ ] Проверить обновление и rollback приложения, backup и restore PostgreSQL в отдельной БД, диагностику сбоев.
+- [ ] Задокументировать процесс сборки, миграций, запуска, проверки и восстановления в DEPLOYMENT.md.
+
+### Iterations
+
+- 09.1 Deployment Strategy & Environment Selection — strategy agreed; recheck environment before implementation.
+- 09.2 Linux Basics & Bash.
+- 09.3 Docker Architecture & Fundamentals.
+- 09.4 Docker Images, Containers & Layers.
+- 09.5 Next.js Dockerfile & Multi-stage Build.
+- 09.6 Production Docker Compose.
+- 09.7 Docker Networking & Persistent Storage.
+- 09.8 PostgreSQL & Production Migrations.
+- 09.9 Nginx & Reverse Proxy.
+- 09.10 HTTP, DNS & Local HTTPS.
+- 09.11 Deployment, Backup, Rollback & Troubleshooting.
+- 09.12 Documentation & Phase Review.
+
+### Deliverables
+
+- Dockerfile and .dockerignore
+- Production-like Docker Compose configuration
+- Nginx configuration
+- Local HTTP / HTTPS deployment
+- Verified backup, restore and rollback procedure
+- DEPLOYMENT.md
+
+### Definition of Done
+
+Протестированный MVP работает локально в контейнерах Next.js, PostgreSQL и Nginx, независимо от Development Environment. Сборка, миграции, локальный HTTP/HTTPS, сохранность данных, восстановление и rollback проверены и задокументированы. Публичный доступ и администрирование VPS не входят в критерии Phase 09; они перенесены в Phase 10.
+
+## Phase 10 — VPS Deployment, CI/CD & Production
+
+### Goal
+
+Развернуть проверенный контейнеризированный MVP на реальном Ubuntu VPS, освоить администрирование Linux-сервера и автоматизировать доставку приложения.
+
+### Tasks
+
+- [ ] Выбрать VPS-провайдера и тариф, создать сервер с Ubuntu LTS.
+- [ ] Изучить администрирование Linux Server, systemd, SSH и SSH keys; настроить отдельного пользователя, права и безопасный доступ.
+- [ ] Настроить Firewall, обновления и базовую безопасность сервера; учитывать публикацию портов Docker.
+- [ ] Самостоятельно установить Docker Engine и Docker Compose на VPS.
+- [ ] Адаптировать и проверить Compose, Docker Networks, persistent volume и production secrets из Phase 09.
+- [ ] Применить tracked SQL migrations и выполнить первый ручной деплой Next.js, PostgreSQL и Nginx.
+- [ ] Настроить публичный домен, DNS, Nginx HTTPS через Let's Encrypt / Certbot и автоматическое продление сертификатов.
+- [ ] Проверить внешнюю доступность HTTPS, отсутствие публичных портов Next.js/PostgreSQL и сохранность данных при пересоздании контейнеров.
 - [ ] Изучить принципы CI/CD.
 - [ ] Настроить GitHub Actions.
 - [ ] Настроить автоматический запуск ESLint.
@@ -478,6 +496,8 @@ Reuse the Phase 04.7 transaction core; existing implementation is not a request 
 
 ### Deliverables
 
+- Configured and secured Ubuntu VPS
+- Public domain and HTTPS
 - CI Pipeline
 - CD Pipeline
 - Docker Container Registry
@@ -542,7 +562,7 @@ Reuse the Phase 04.7 transaction core; existing implementation is not a request 
 
 ## 5. Current Progress
 
-- Current focus: Phase 05 — Initial VPS Deployment (planning); Phase 04 final verification remains open.
+- Current focus: Phase 05 — Frontend Development (planning); Phase 04 final verification remains open.
 - Status: Phase 03 — Architecture & Project Setup is DONE. The Next.js application and baseline local Development Environment are set up.
 - Selected local container environment: Rancher Desktop on Windows 11 with WSL2, Moby (`dockerd`) and Docker Compose; Kubernetes is disabled. Installation and configuration verified locally, including PostgreSQL 18.7 and volume persistence.
 - Completed in Phase 03:
@@ -560,6 +580,7 @@ Reuse the Phase 04.7 transaction core; existing implementation is not a request 
 - Phase 04.5 completed locally; initial and custom migration artifacts committed to main (`027f1147`). See DATABASE.md for verification scope and commands.
 - Phase 04.6 completed locally (2026-12-10); seed and read-query implementation committed to main (`74f10e6e`). All final local checks reported successful. No new dependencies or schema migrations.
 - Phase 04.7 implementation and verification scripts committed to main (`458d189`, 2026-12-14). Final local run, review and outstanding business policies remain open. Walkthrough deferred by user.
-- Next Step: Phase 05 — Initial VPS Deployment, starting with deployment scope and VPS provider selection. Initial infrastructure planning can proceed; complete the remaining Phase 04 verification before accepting deployment. Phase 07 must integrate and verify the existing core rather than reimplement it.
+- Next Step: 05.1 — Frontend Architecture & Implementation Planning. Keep the existing Development Environment. Complete remaining Phase 04 verification before accepting Phase 06 integration; do not reimplement the transaction core.
+- Roadmap revised 2026-12-14: local MVP first (Phases 05–08), local containerization on Rancher Desktop in Phase 09, real VPS and CI/CD in Phase 10. Nginx selected; no hosting purchase now. See DECISIONS.md (ADR-022–025).
 - Phase 00 and Phase 01 carry-over tasks remain open and must not be mistaken for completed work.
 - Phase 02 UI/UX baseline is complete; visual tokens can be finalized during implementation.

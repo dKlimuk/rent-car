@@ -213,6 +213,9 @@ Detailed architecture and architectural decisions are documented in `docs/`.
 
 ## Deployment
 
-Production deployment target: Ubuntu Linux VPS using Docker Engine, Docker Compose, PostgreSQL and a reverse proxy. Rancher Desktop is used only for local development.
+Current focus: Phase 05 — Frontend Development. Continue using the existing local setup described above; Phase 04.7 final verification remains pending and must be completed before accepting Phase 06 Booking Module integration.
 
-Deployment configuration will be documented separately as part of the infrastructure phase.
+- Phase 09 — Containerization & Local Deployment: independent production-like Docker Compose project in Rancher Desktop / Moby with Next.js, PostgreSQL and Nginx, private application/database ports and local HTTPS.
+- Phase 10 — VPS Deployment, CI/CD & Production: Ubuntu Linux VPS using Docker Engine, Docker Compose, PostgreSQL and Nginx, public DNS and HTTPS, automated delivery and verified backups. Rancher Desktop is not installed on the VPS.
+
+Public hosting is deferred until the local MVP is functional, tested and containerized. Deployment configuration will be documented in `docs/DEPLOYMENT.md` during Phase 09 and updated in Phase 10.

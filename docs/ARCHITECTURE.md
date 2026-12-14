@@ -63,9 +63,16 @@ PostgreSQL
 - Kubernetes is disabled and is not used by this project.
 - Docker Desktop is not part of the local development environment.
 
-### Production Environment
+### Local Deployment Environment (Phase 09, planned)
 
-- Next.js, PostgreSQL and Reverse Proxy run on an Ubuntu VPS in containers managed by Docker Engine and Docker Compose.
+- A separate production-like Docker Compose project on the existing Rancher Desktop / WSL2 / Moby environment, after the functional and tested local MVP.
+- Next.js, PostgreSQL and Nginx run as containers with independent networks, database, persistent volume and environment variables; preserve the development database.
+- Only Nginx is published on loopback; application and database ports remain internal. Local TLS uses test certificates. No new VM, extra WSL distribution, privileged containers or changes to corporate security settings are required.
+- The deployment configuration is intended to be portable to the real VPS; cloud DNS, server administration and public TLS are deferred to Phase 10.
+
+### Production Environment (Phase 10, planned)
+
+- Next.js, PostgreSQL and Nginx run on an Ubuntu VPS in containers managed by Docker Engine and Docker Compose.
 - PostgreSQL is not published directly to the internet; persistent data is stored in a Docker volume.
 - Public application access is provided through HTTPS.
 - Rancher Desktop is a local development tool and is not used on the VPS.
@@ -454,10 +461,10 @@ Testing tools are Vitest and Playwright as specified in \`PROJECT.md\`.
 The following decisions are intentionally outside this architecture baseline:
 
 - Better Auth or Auth.js.
-- Detailed implementation and testing of the accepted transaction and concurrency-control design (DATABASE.md).
+- Final local verification, review and application integration of the implemented transaction and concurrency-control core (Phase 04.7 / Phase 06; DATABASE.md).
 - Calendar's final client/server data-loading interaction.
 - Cache and revalidation policy.
-- Detailed Production Docker Compose configuration, VPS provider and Reverse Proxy choice.
+- Detailed production-like Docker Compose and Nginx configuration (Phase 09), VPS provider and public TLS (Phase 10). Nginx selection is accepted (ADR-024).
 - Image storage and email provider.
 
 These are resolved when the relevant implementation phase requires them. This document does not override open questions in \`REQUIREMENTS.md\`.

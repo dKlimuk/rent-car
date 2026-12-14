@@ -190,7 +190,7 @@ Frontend и backend реализуются в рамках одного Fullstac
 - Rancher Desktop (Windows 11 + WSL2) для локальной разработки контейнеров
 - Moby (dockerd) как Container Runtime в Rancher Desktop
 - Docker Engine и Docker Compose на Production VPS
-- Nginx или Caddy
+- Nginx
 - DNS
 - HTTPS
 - Git
@@ -254,10 +254,17 @@ PostgreSQL
 - Docker Desktop не используется.
 - Конфигурация хранится в локальных переменных окружения.
 
-### Production Environment
+### Local Deployment Environment (Phase 09, planned)
+
+- После функционального и протестированного локального MVP: отдельный Docker Compose project в существующем Rancher Desktop (Moby, WSL2), без дополнительной VM.
+- Next.js, PostgreSQL и Nginx работают в контейнерах, с отдельными от Development базой, volume, networks и environment variables.
+- Публикуется только loopback-доступ к Nginx; PostgreSQL и Next.js не публикуются напрямую. Локальный HTTPS использует тестовые сертификаты.
+- Реальный VPS, публичный DNS и публичный HTTPS отложены до Phase 10; корпоративные ограничения не обходятся.
+
+### Production Environment (Phase 10, planned)
 
 - Приложение развёртывается на Ubuntu VPS.
-- Next.js, PostgreSQL и reverse proxy работают в Docker-контейнерах.
+- Next.js, PostgreSQL и Nginx работают в Docker-контейнерах.
 - Контейнеры управляются через Docker Engine и Docker Compose.
 - Данные PostgreSQL сохраняются в persistent volume.
 - База данных недоступна напрямую из интернета.
@@ -277,6 +284,7 @@ PostgreSQL
 - Security by Default.
 - Incremental Development.
 - Avoid Premature Optimization.
+- Local MVP First: функциональный и протестированный MVP до контейнеризации и публичного деплоя.
 - Documentation-driven Development.
 
 Архитектурные решения должны соответствовать масштабу проекта и его учебным целям.
@@ -323,8 +331,7 @@ PostgreSQL
 - Правила расчёта стоимости аренды.
 - Финальная локальная проверка транзакционного ядра, Code Review и согласование открытых правил бронирования (Phase 04.7); реализация и проверочные скрипты находятся в main. См. DATABASE.md.
 - Better Auth или Auth.js.
-- Nginx или Caddy.
-- Провайдер VPS.
+- Провайдер VPS (Phase 10); Nginx выбран, см. DECISIONS.md.
 - Хранение фотографий автомобилей.
 - Провайдер email-уведомлений.
 - Стратегия CI/CD.
@@ -332,7 +339,7 @@ PostgreSQL
 
 ## 11. Project Status
 
-- Current focus: Phase 05 — Initial VPS Deployment (planning); Phase 04 final verification remains open.
+- Current focus: Phase 05 — Frontend Development (planning); Phase 04 final verification remains open.
 - Phase 03 — Architecture & Project Setup: COMPLETED.
 - Completed: Next.js App Router application, TypeScript, Tailwind CSS, shadcn/ui (Base UI), ESLint, Prettier, Environment Variables baseline, `.env.example` and root `README.md`.
 - The application runs locally; linting, TypeScript checks and Production Build have been verified.
@@ -343,5 +350,5 @@ PostgreSQL
 - Phase 04.5 completed locally: initial and custom SQL migrations applied; physical schema and basic constraint/Buffer Time checks completed in DBeaver; repeat migration and rollback checks reported complete. Migration artifacts and npm scripts committed to main (`027f1147`).
 - Phase 04.6 — Seed Data & Queries completed locally (2026-12-10); implementation commit `74f10e6e` is in main. Deterministic development seed (15 cars, 30 bookings), validation, guarded transactional insertion and basic/advanced Drizzle read queries are implemented. All local checks reported successful by the user. See [DATABASE.md](DATABASE.md).
 - Phase 04.7 — Transactions & Concurrency: booking transaction core and verification scripts implemented in main (source commit `458d189`, 2026-12-14); final local test results and Code Review are not yet confirmed. Detailed Booking Architecture & Code Walkthrough is deferred at the user's request.
-- Next: Phase 05 — Initial VPS Deployment. Close the remaining Phase 04 verification items before deployment acceptance; the initial VPS setup does not require exposing booking operations.
+- Next: 05.1 — Frontend Architecture & Implementation Planning. Complete outstanding Phase 04 verification before accepting Phase 06 Booking Module integration. Functional and tested local MVP comes first (Phases 05–08), then Containerization & Local Deployment (Phase 09), then VPS Deployment, CI/CD & Production (Phase 10). Nginx selected; hosting purchase deferred.
 - Незавершённые организационные задачи Phase 00 and Phase 01 сохраняются в ROADMAP.md.

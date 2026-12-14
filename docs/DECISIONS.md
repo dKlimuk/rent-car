@@ -141,7 +141,7 @@
   - Механизм транзакций и конкурентной защиты бронирований.
   - Cache/revalidation strategy.
   - Финальная стратегия загрузки данных календаря.
-  - Detailed Production Docker Compose configuration, VPS provider and Reverse Proxy.
+  - Detailed production-like Docker Compose and Nginx configuration (Phase 09), VPS provider and public TLS (Phase 10). Reverse proxy selection accepted in ADR-024.
   - Image storage и email provider.
 
 Эти решения принимаются в соответствующих фазах и фиксируются в этом документе при необходимости.
@@ -163,7 +163,7 @@
 ## ADR-018 — Relational Database Schema and Money
 
 - **Status:** Accepted; Drizzle schema and physical SQL migrations implemented and verified locally (Phase 04.4–04.5).
-- **Decision:** Two business tables cars and bookings, one-to-many, integer identity primary keys, unique slug, ON DELETE RESTRICT and car deactivation. Customer contact data remains in bookings. Auth tables deferred to Phase 08.
+- **Decision:** Two business tables cars and bookings, one-to-many, integer identity primary keys, unique slug, ON DELETE RESTRICT and car deactivation. Customer contact data remains in bookings. Auth tables deferred to Phase 07.
 - **Consequences:** PostgreSQL TEXT, ENUM, timestamptz; integer daily rates in BYN minor units, bigint total, price snapshot. Full schema, categories and constraints in [DATABASE.md](DATABASE.md). `totalPriceMinor` uses native TypeScript `bigint` (Drizzle `mode: "bigint"`); convert to decimal strings at JSON boundaries. Compute totals using `BigInt(dailyRateMinor) * BigInt(rentalDays)`. DTO implementation and tests are pending; other input limits remain open.
 
 ## ADR-019 — Booking Integrity and Availability
@@ -190,3 +190,31 @@
 - **Decision:** Handcrafted, deterministic TypeScript fixtures using Drizzle inferred insert types, separate from schema migrations and production deployment. Seed only empty local business tables after explicit opt-in; no destructive reset or automatic seeding.
 - **Rationale:** Small representative datasets support reproducible learning exercises and realistic booking scenarios without extra dependencies or accidental data loss.
 - **Consequences:** `scripts/seed.ts` checks environment and local URL, locks both tables within a READ COMMITTED transaction, inserts cars with RETURNING, maps slugs to generated IDs, inserts bookings and closes the pool. Repeated runs on nonempty tables fail. Fixture validation is a separate command. Dates depend on a single base date; generated IDs are not fixed. Production catalog provisioning remains a separate future decision. See [DATABASE.md](DATABASE.md).
+
+## ADR-022 — Local MVP First
+
+- **Status:** Accepted (2026-12-14).
+- **Decision:** Prioritize a functional and tested local MVP before full application containerization and public deployment.
+- **Rationale:** Focus on product functionality using the verified development environment; avoid infrastructure work delaying the MVP.
+- **Consequences:** Phases 05–08 cover frontend, backend, authentication/admin and testing. Phase 04.7 final local verification, review and open policies remain pending and must be closed before accepting Phase 06 integration. Detailed walkthrough remains deferred. Existing functional requirements and transaction core are unchanged.
+
+## ADR-023 — Local Deployment Environment
+
+- **Status:** Accepted (2026-12-14); implementation planned for Phase 09.
+- **Decision:** Use an independent production-like Docker Compose project in the existing Rancher Desktop / WSL2 / Moby environment. Do not require Multipass, another VM, an extra WSL distribution or Kubernetes.
+- **Rationale:** No Windows administrator access or hosting expenditure is needed for ordinary operations in the existing authorized environment; learn portable containerization without bypassing corporate policies.
+- **Consequences:** Separate database, volume, networks and environment variables; loopback-only Nginx publication, private application/database ports, local test TLS, no privileged containers or unauthorized Windows changes. Linux server provisioning, SSH, systemd and firewall administration remain Phase 10 topics. Availability of specific operations remains subject to corporate policy.
+
+## ADR-024 — Reverse Proxy Selection
+
+- **Status:** Accepted (2026-12-14); implementation pending.
+- **Decision:** Use Nginx in Phase 09 local deployment and Phase 10 production. Use test TLS locally and Let's Encrypt / Certbot for public TLS in Phase 10.
+- **Rationale:** Study widely used reverse proxy configuration, HTTP headers, TLS termination, logs, certificate issuance and renewal explicitly. Caddy is a valid alternative but not selected.
+- **Consequences:** Nginx configuration, certificate handling and renewal must be implemented and verified; no direct public Next.js or PostgreSQL ports.
+
+## ADR-025 — Deferred Public VPS Deployment
+
+- **Status:** Accepted (2026-12-14); implementation pending.
+- **Decision:** Defer real VPS provisioning and public deployment until Phase 10 — VPS Deployment, CI/CD & Production, after Phase 09 — Containerization & Local Deployment.
+- **Rationale:** Avoid hosting costs during product development; reuse and validate the portable deployment configuration locally first.
+- **Consequences:** Provider and plan remain open. Phase 09 acceptance is local only; Phase 10 includes Ubuntu VPS, SSH, firewall, Docker Engine installation, DNS, public HTTPS, CI/CD, independent backups and verified restoration. Public HTTPS remains a final MVP requirement.
