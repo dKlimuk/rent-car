@@ -52,9 +52,7 @@ export async function hasBookingConflict(
   `;
 
   const conflicts = await executor
-    .select({
-      id: bookings.id,
-    })
+    .select({ id: bookings.id })
     .from(bookings)
     .where(
       and(

@@ -10,9 +10,7 @@ export async function getBookingCarId(
   bookingId: number,
 ): Promise<number | undefined> {
   const [booking] = await tx
-    .select({
-      carId: bookings.carId,
-    })
+    .select({ carId: bookings.carId })
     .from(bookings)
     .where(eq(bookings.id, bookingId))
     .limit(1);

@@ -6,9 +6,7 @@ import type { DbTransaction } from "@/db/types";
 import { bookings } from "@/db/schema";
 
 type NewBooking = typeof bookings.$inferInsert;
-
 type BookingStatus = typeof bookings.$inferSelect.status;
-
 type InsertBookingInput = Pick<
   NewBooking,
   | "carId"
@@ -76,10 +74,7 @@ export async function updateBookingStatus(
 ) {
   const [booking] = await tx
     .update(bookings)
-    .set({
-      status,
-      updatedAt: new Date(),
-    })
+    .set({ status, updatedAt: new Date() })
     .where(and(eq(bookings.id, bookingId), eq(bookings.carId, carId)))
     .returning(bookingMutationFields);
 
