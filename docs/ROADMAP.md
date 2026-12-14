@@ -213,7 +213,9 @@ Next.js-приложение запускается локально. Опред
 - [x] Реализовать и проверить получение автомобилей и бронирований из БД через учебные Drizzle read queries (SELECT, фильтрация, сортировка, JOIN, агрегирование).
 - [ ] Изучить транзакции.
 - [x] Спроектировать механизм предотвращения конфликтующих бронирований; проверить границу Buffer Time на временной таблице.
-- [ ] Реализовать и проверить конкурентные транзакции и полный набор сценариев целостности.
+- [x] Реализовать транзакционное ядро Bookings, availability query, Car → Booking locking и проверочные скрипты (source `458d189`).
+- [ ] Подтвердить результаты финального локального прогона Phase 04.7 и провести Code Review.
+- [ ] Согласовать оставшиеся предложенные бизнес-правила; подробный Booking Architecture & Code Walkthrough (04.7.7) отложен по просьбе пользователя.
 
 ### Iterations
 
@@ -223,7 +225,7 @@ Next.js-приложение запускается локально. Опред
 - 04.4 Database Schema Implementation — DONE (two tables, four ENUM types, keys, eight CHECK constraints, three additional B-tree indexes, SQL export and runtime schema integration verified locally).
 - 04.5 SQL Migrations — DONE (local; migration artifacts and npm scripts in `027f1147`). Initial and custom migrations applied; physical schema, basic exclusion boundary, CHECK and FK behavior, rollback and repeat migration verified in the local workflow.
 - 04.6 Seed Data & Queries — DONE (local; implementation in `74f10e6e`). Development seed: 15 cars, 30 bookings; validation, guarded atomic insertion, repeat-run rejection, basic and advanced read queries verified locally (user-reported). See [DATABASE.md](DATABASE.md).
-- 04.7 Transactions & Concurrency — NEXT (new project chat): ACID/isolation, shared car-row locking, availability checks, broader integrity cases and concurrent operations in independent sessions.
+- 04.7 Transactions & Concurrency — IMPLEMENTED (source `458d189`); final runtime verification and review pending. Five booking operations, pricing, availability, error mapping, row locking and verification scripts are in main. Detailed walkthrough deferred. See [DATABASE.md](DATABASE.md).
 
 ### Deliverables
 
@@ -327,6 +329,8 @@ Next.js-приложение запускается локально. Опред
 ### Goal
 
 Реализовать серверную бизнес-логику бронирования автомобилей.
+
+Reuse the Phase 04.7 transaction core; existing implementation is not a request to duplicate it. Finish review, boundary integration, remaining application functionality and tests.
 
 ### Tasks
 
@@ -538,7 +542,7 @@ Next.js-приложение запускается локально. Опред
 
 ## 5. Current Progress
 
-- Current Phase: Phase 04 — Database & Drizzle
+- Current focus: Phase 05 — Initial VPS Deployment (planning); Phase 04 final verification remains open.
 - Status: Phase 03 — Architecture & Project Setup is DONE. The Next.js application and baseline local Development Environment are set up.
 - Selected local container environment: Rancher Desktop on Windows 11 with WSL2, Moby (`dockerd`) and Docker Compose; Kubernetes is disabled. Installation and configuration verified locally, including PostgreSQL 18.7 and volume persistence.
 - Completed in Phase 03:
@@ -552,9 +556,10 @@ Next.js-приложение запускается локально. Опред
   - Environment Variables baseline and `.env.example` added; local secrets remain excluded from Git.
   - Root `README.md` prepared.
   - Local application startup, linting, TypeScript check and Production Build verified.
-- Phase 04.1–04.4 completed locally; Drizzle setup and schema source committed to main (`e13791a`). See DATABASE.md. Maximum rental duration agreed: 45 days, server-side validation pending.
+- Phase 04.1–04.4 completed locally; Drizzle setup and schema source committed to main (`e13791a`). See DATABASE.md. Maximum rental duration agreed: 45 days; creation/rescheduling validation implemented in Phase 04.7.
 - Phase 04.5 completed locally; initial and custom migration artifacts committed to main (`027f1147`). See DATABASE.md for verification scope and commands.
 - Phase 04.6 completed locally (2026-12-10); seed and read-query implementation committed to main (`74f10e6e`). All final local checks reported successful. No new dependencies or schema migrations.
-- Next Step: Phase 04.7 — Transactions & Concurrency in a new chat. Full Phase 04 remains open until the transaction protocol and concurrency checks are complete.
+- Phase 04.7 implementation and verification scripts committed to main (`458d189`, 2026-12-14). Final local run, review and outstanding business policies remain open. Walkthrough deferred by user.
+- Next Step: Phase 05 — Initial VPS Deployment, starting with deployment scope and VPS provider selection. Initial infrastructure planning can proceed; complete the remaining Phase 04 verification before accepting deployment. Phase 07 must integrate and verify the existing core rather than reimplement it.
 - Phase 00 and Phase 01 carry-over tasks remain open and must not be mistaken for completed work.
 - Phase 02 UI/UX baseline is complete; visual tokens can be finalized during implementation.

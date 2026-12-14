@@ -1,6 +1,6 @@
 # Database Design — Phase 04
 
-Status: accepted design; Drizzle configuration, schema, SQL migrations, development seed and real read-query exercises implemented and verified locally (Phase 04.3–04.6; user-reported runtime checks). Transaction protocol and concurrency tests pending. Updated 2026-12-10.
+Status: accepted design; Drizzle configuration, schema, SQL migrations, development seed and real read-query exercises implemented and verified locally (Phase 04.3–04.6; user-reported runtime checks). Booking transaction core and verification scripts implemented in main (Phase 04.7, source `458d189`); final local runtime results and review pending. Updated 2026-12-14.
 Business rules: [REQUIREMENTS.md](REQUIREMENTS.md). Decisions: [DECISIONS.md](DECISIONS.md).
 
 ## 1. Local PostgreSQL
@@ -145,13 +145,13 @@ EXCLUDE USING gist (
 
 Explicit UTC conversion avoids the non-immutable timestamptz + interval expression in an index. The extension and exclusion constraint are installed by a tracked custom SQL migration because the installed Drizzle Kit does not express them in TypeScript schema snapshots. Do not rely on schema push to manage unsupported objects.
 
-The earlier temporary-table experiment and the Phase 04.5 basic checks on the actual tables cover rejection of a confirmed booking within the 60-minute buffer and acceptance exactly at the boundary. SQLSTATE 23P01 is exclusion violation; map expected conflicts to a safe domain error. Cross-car/pending/update/cancel cases and concurrent transactions still need integration tests in Phase 04.7.
+The earlier temporary-table experiment and the Phase 04.5 basic checks on the actual tables cover rejection of a confirmed booking within the 60-minute buffer and acceptance exactly at the boundary. SQLSTATE 23P01 is exclusion violation; map expected conflicts to a safe domain error. Phase 04.7 adds scripts for cross-car/pending/update/cancel and concurrent transaction cases; final local results are pending.
 
 ## 6. Availability and concurrency
 
 Calendar is informational; server must recheck on creation (pending), confirmation and rescheduling of pending/confirmed, excluding the current booking on update. Pending does not block; several pending requests for a free period are allowed, and a later confirmation may overlap an existing pending. New pending must not overlap any existing confirmed for the same car. Exclusion alone intentionally does not enforce this directional creation rule.
 
-Chosen design direction for Phase 04.7: in one PostgreSQL transaction (READ COMMITTED), acquire row lock on the car with SELECT FOR UPDATE before availability check and write. All relevant booking operations (creation, confirmation, rescheduling, cancellation) and car availability mutations must follow the same lock order/protocol. Re-read state after acquiring lock, perform checks and mutation atomically, roll back on failure. Exclusion remains final database safeguard for confirmed overlaps even if caller bypasses the service. Test two independent sessions; detailed implementation and verification are pending.
+Implemented booking protocol in Phase 04.7: in one PostgreSQL transaction (READ COMMITTED), acquire row lock on the car with SELECT FOR UPDATE before availability check and write. All relevant booking operations (creation, confirmation, rescheduling, cancellation) and car availability mutations must follow the same lock order/protocol. Re-read state after acquiring lock, perform checks and mutation atomically, roll back on failure. Exclusion remains final database safeguard for confirmed overlaps even if caller bypasses the service. Existing bookings are looked up for carId, then the car and booking rows are locked in that order. Verification scripts exercise independent transactions; final local results are pending. Future car availability mutations must use the same protocol.
 
 Server layer handles transitions, authorization, active car checks, future dates, input validation and authoritative price calculation. DB constraints enforce referential integrity, enum values, required fields, valid period, positive price/days, amount consistency and confirmed non-overlap. Contact data is admin-only.
 
@@ -243,9 +243,44 @@ Empty Database Only: both business tables must be empty. A READ COMMITTED transa
 
 Source artifacts and npm scripts reviewed in main. User reported all local final checks successful on 2026-12-10: formatting, ESLint, TypeScript, DB connection, fixture validation, seed execution and repeat-run rejection, basic/advanced queries, DBeaver counts (15 cars, 13 active, 2 inactive; 30 bookings with the status distribution above), and Git secret exclusion. The assistant reviewed source, not the user's running database.
 
-### 9.5. Next iteration — Phase 04.7 Transactions & Concurrency
+## 10. Transactions & Concurrency — Phase 04.7 (IMPLEMENTED)
 
-Implement and verify the accepted availability and car-row locking protocol (section 6) in small practical exercises, including independent sessions, race conditions, rollback, confirmed overlap and Buffer Time boundary cases, pending creation/confirmation, cross-car independence, updates and cancellation. The permanent exclusion constraint remains a database safeguard. Production Service Layer integration, DTOs and remaining validation are not declared complete by the seed/read-query phase.
+Source commit: `458d189` on main (2026-12-14). No new schema migration is required by the booking core.
+
+### 10.1. Implementation
+
+- `src/db/types.ts`: derives the Drizzle transaction type.
+- `src/modules/bookings/data/`: availability conflict query, car/booking read and row-lock queries, insert and update mutations.
+- `src/modules/bookings/services/`: transaction orchestration, price calculation, Car → Booking locking and domain errors.
+- Operations: `createBooking`, `confirmBooking`, `rescheduleBooking`, `cancelBooking`, `rejectBooking`.
+- One READ COMMITTED transaction per operation, with locks, business checks and writes using the same transaction executor. Error mapping occurs after rollback; only SQLSTATE 23P01 for `bookings_no_confirmed_overlap` is mapped to BOOKING_CONFLICT.
+- New requests use the current car rate and pending status; rescheduling retains saved rate and status. Billing uses elapsed 24-hour periods rounded up, a 45-day maximum and bigint totals; availability uses confirmed-only buffered ranges and self-exclusion on updates.
+
+### 10.2. Verification commands (local development only)
+
+Use the existing local Compose database and applied migrations. Availability and mutation exercises rely on development seed data; do not reset a populated database merely to run them. The locking and operation scripts create temporary isolated fixtures and attempt cleanup in finally blocks. Set `ALLOW_BOOKING_TESTS=true` only for intentional local runs (ignored root .env or temporary shell environment); remove or disable afterward. Never run these scripts against production or shared databases.
+
+```powershell
+npm run db:check
+npm run db:queries:availability
+npm run db:transactions:pricing
+npm run db:transactions:mutations
+$env:ALLOW_BOOKING_TESTS = "true"
+node --conditions=react-server --import tsx scripts/transactions/locking.ts
+npm run db:transactions:create
+Remove-Item Env:ALLOW_BOOKING_TESTS
+npm run lint
+npx tsc --noEmit
+npm run build
+```
+
+The locking script has no npm alias in the current package.json. The create script also covers confirmation, rescheduling, cancellation, rejection, real exclusion errors, rollback, snapshot, buffer boundaries, cross-car independence and concurrent creates/confirmations. Script presence is not proof of successful execution.
+
+### 10.3. Remaining verification and boundaries
+
+Final local results, final Code Review and confirmation of proposed policies are outstanding. Inactive-car confirmation/rescheduling, expired pending confirmation and cancellation of started confirmed rentals require product agreement; current behavior is conservative. Boundary validation, authorization, public calendar queries, DTO serialization and application integration remain future work. Future car availability updates must follow the same locking protocol.
+
+The user deferred the detailed 04.7.7 architecture/code walkthrough. Phase 05 initial VPS planning may proceed without claiming Phase 04 verification complete. Close outstanding checks before deployment acceptance.
 
 ## References
 

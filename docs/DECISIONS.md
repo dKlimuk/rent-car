@@ -168,9 +168,9 @@
 
 ## ADR-019 — Booking Integrity and Availability
 
-- **Status:** Accepted; permanent exclusion constraint implemented and basic boundary behavior verified locally (Phase 04.5); concurrency protocol implementation/testing pending.
+- **Status:** Accepted; permanent exclusion constraint implemented and basic boundary behavior verified locally (Phase 04.5); booking transaction protocol implemented (Phase 04.7, source `458d189`); final local verification and review pending.
 - **Decision:** Partial GiST exclusion constraint with btree_gist and UTC-normalized tstzrange, only for confirmed bookings, including 60-minute preparation. Server checks availability for new pending, confirmation and rescheduling. Pending does not block.
-- **Consequences:** The permanent constraint is installed by `drizzle/0001_booking_exclusion.sql`, after `0000_initial.sql`. Local basic boundary checks completed; broader cross-car, pending, update/cancel and concurrent transaction cases remain pending. Use a shared car-row locking protocol in transactions to serialize relevant operations; detailed protocol and SQLSTATE mapping in DATABASE.md. Keep all SQL migrations and metadata in Git; do not modify applied migrations or use `drizzle-kit push` to manage this schema.
+- **Consequences:** The permanent constraint is installed by `drizzle/0001_booking_exclusion.sql`, after `0000_initial.sql`. Local basic boundary checks completed in Phase 04.5. Phase 04.7 implements the shared car-row locking protocol with READ COMMITTED transactions, Car → Booking locking and re-reading state, and maps the named exclusion constraint's SQLSTATE 23P01 to BOOKING_CONFLICT after rollback. Scripts cover broader cases; final runtime results are not yet confirmed. Future car availability mutations must follow the same protocol; see DATABASE.md. Keep all SQL migrations and metadata in Git; do not modify applied migrations or use `drizzle-kit push` to manage this schema.
 
 ## ADR-020 — PostgreSQL Driver
 

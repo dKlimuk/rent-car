@@ -321,7 +321,7 @@ PostgreSQL
 
 - Детальные бизнес-правила бронирования.
 - Правила расчёта стоимости аренды.
-- Реализация и тестирование конкурентных транзакций (Phase 04.7); миграции, development Seed Data и учебные read queries реализованы, см. DATABASE.md.
+- Финальная локальная проверка транзакционного ядра, Code Review и согласование открытых правил бронирования (Phase 04.7); реализация и проверочные скрипты находятся в main. См. DATABASE.md.
 - Better Auth или Auth.js.
 - Nginx или Caddy.
 - Провайдер VPS.
@@ -332,7 +332,7 @@ PostgreSQL
 
 ## 11. Project Status
 
-- Current phase: Phase 04 — Database & Drizzle.
+- Current focus: Phase 05 — Initial VPS Deployment (planning); Phase 04 final verification remains open.
 - Phase 03 — Architecture & Project Setup: COMPLETED.
 - Completed: Next.js App Router application, TypeScript, Tailwind CSS, shadcn/ui (Base UI), ESLint, Prettier, Environment Variables baseline, `.env.example` and root `README.md`.
 - The application runs locally; linting, TypeScript checks and Production Build have been verified.
@@ -342,5 +342,6 @@ PostgreSQL
 - Confirmed MVP rental limit: 45 elapsed 24-hour days per booking, excluding Buffer Time; server validation on creation and rescheduling. PostgreSQL bigint totals use TypeScript bigint; JSON boundaries use decimal strings.
 - Phase 04.5 completed locally: initial and custom SQL migrations applied; physical schema and basic constraint/Buffer Time checks completed in DBeaver; repeat migration and rollback checks reported complete. Migration artifacts and npm scripts committed to main (`027f1147`).
 - Phase 04.6 — Seed Data & Queries completed locally (2026-12-10); implementation commit `74f10e6e` is in main. Deterministic development seed (15 cars, 30 bookings), validation, guarded transactional insertion and basic/advanced Drizzle read queries are implemented. All local checks reported successful by the user. See [DATABASE.md](DATABASE.md).
-- Next: Phase 04.7 — Transactions & Concurrency in a new project chat. Server availability checks, shared car-row locking protocol and broader integrity/concurrency tests remain pending.
+- Phase 04.7 — Transactions & Concurrency: booking transaction core and verification scripts implemented in main (source commit `458d189`, 2026-12-14); final local test results and Code Review are not yet confirmed. Detailed Booking Architecture & Code Walkthrough is deferred at the user's request.
+- Next: Phase 05 — Initial VPS Deployment. Close the remaining Phase 04 verification items before deployment acceptance; the initial VPS setup does not require exposing booking operations.
 - Незавершённые организационные задачи Phase 00 and Phase 01 сохраняются в ROADMAP.md.

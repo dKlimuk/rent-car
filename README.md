@@ -79,7 +79,7 @@ npm run db:migrate
 npm run db:check
 ```
 
-Wait until the database is healthy before applying migrations. The smoke test checks the connection and generates example SELECT SQL without querying application tables. The initial and custom migrations are committed and verified locally; they create the application schema and confirmed-booking exclusion constraint. Development seed and read-query exercises are implemented (Phase 04.6).
+Wait until the database is healthy before applying migrations. The smoke test checks the connection and generates example SELECT SQL without querying application tables. The initial and custom migrations are committed and verified locally; they create the application schema and confirmed-booking exclusion constraint. Development seed and read-query exercises are implemented (Phase 04.6). Phase 04.7 adds the booking transaction core and verification scripts; final local test results remain pending.
 
 ### 4. Optional: populate a fresh local development database
 
@@ -126,6 +126,20 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 Review generated SQL before applying it. Commit SQL migrations and metadata together, and never edit an applied migration. Do not use `drizzle-kit push` for this project: the custom exclusion constraint is not represented in the TypeScript schema. DBeaver Community is optional for local SQL queries and physical schema inspection; see [DATABASE.md](docs/DATABASE.md).
 
+### Booking transaction checks
+
+Run only against the local development database with migrations and appropriate development fixtures. See [DATABASE.md](docs/DATABASE.md#102-verification-commands-local-development-only) for the full verification sequence and safety requirements.
+
+```powershell
+npm run db:queries:availability
+npm run db:transactions:pricing
+npm run db:transactions:mutations
+$env:ALLOW_BOOKING_TESTS = "true"
+node --conditions=react-server --import tsx scripts/transactions/locking.ts
+npm run db:transactions:create
+Remove-Item Env:ALLOW_BOOKING_TESTS
+```
+
 ## Environment Variables
 
 Environment variable templates are stored in `.env.example`.
@@ -151,13 +165,14 @@ car_rental/
 │   │   ├── ui/           # shadcn/ui components
 │   │   └── shared/       # Shared UI components
 │   ├── lib/              # Shared utilities
-│   ├── modules/          # Business modules (planned)
+│   ├── modules/          # Business modules (Bookings transaction core implemented)
 │   └── db/               # Connection and Drizzle schema
 ├── scripts/              # Database tooling and learning exercises
 │   ├── check-db.ts       # Connection smoke test
 │   ├── seed.ts           # Guarded development seed
 │   ├── seed/             # Fixtures and validation
-│   └── queries/          # Basic and advanced read queries
+│   ├── queries/          # Basic, advanced and availability queries
+│   └── transactions/     # Booking transaction verification scripts
 ├── compose.yaml
 ├── drizzle.config.ts
 ├── .env.example
@@ -180,7 +195,7 @@ The application follows a **Modular Monolith** architecture.
 - Business logic is organized into feature-based modules.
 - Data access is separated from business logic.
 - PostgreSQL is the primary data store.
-- Drizzle ORM provides database access; schema integration, physical SQL migrations, development seed and read-query exercises are verified locally (Phase 04.6 complete). Phase 04.7 — Transactions & Concurrency is next.
+- Drizzle ORM provides database access; schema integration, physical SQL migrations, development seed and read-query exercises are verified locally (Phase 04.6 complete). Phase 04.7 implements the booking transaction core (source `458d189`); final local verification and review are pending. See [DATABASE.md](docs/DATABASE.md).
 
 Detailed architecture and architectural decisions are documented in `docs/`.
 
