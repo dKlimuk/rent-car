@@ -23,10 +23,6 @@ export const metadata: Metadata = {
 export default async function CarsPage() {
   await connection();
 
-  // Temporary delay for testing the loading state.
-  // await new Promise((resolve) => setTimeout(resolve, 3000));
-  // throw new Error("Temporary error boundary test");
-
   const cars = await getActiveCars();
 
   return (
