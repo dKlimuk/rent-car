@@ -20,7 +20,8 @@
     "db:queries:availability": "node --conditions=react-server --import tsx scripts/queries/availability.ts",
     "db:transactions:mutations": "node --conditions=react-server --import tsx scripts/transactions/mutations.ts",
     "db:transactions:pricing": "node --conditions=react-server --import tsx scripts/transactions/pricing.ts",
-    "db:transactions:create": "node --conditions=react-server --import tsx scripts/transactions/create.ts"
+    "db:transactions:create": "node --conditions=react-server --import tsx scripts/transactions/create.ts",
+    "db:queries:cars": "node --conditions=react-server --import tsx scripts/queries/cars.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
