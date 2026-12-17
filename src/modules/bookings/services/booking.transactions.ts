@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getRentalTimeError } from "../rental-period";
 import { db } from "@/db";
 import type { DbTransaction } from "@/db/types";
 import { hasBookingConflict } from "../data/availability.queries";
@@ -26,30 +27,12 @@ export type CreateBookingInput = RescheduleBookingInput & {
   customerComment?: string | null;
 };
 
-const bookingTimeFormatter = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Europe/Minsk",
-  minute: "2-digit",
-  second: "2-digit",
-  hour: "2-digit",
-  hourCycle: "h23",
-});
-
-function isValidBookingTime(date: Date): boolean {
-  const parts = bookingTimeFormatter.formatToParts(date);
-  const minute = Number(parts.find((part) => part.type === "minute")?.value);
-  const second = Number(parts.find((part) => part.type === "second")?.value);
-
-  return minute % 30 === 0 && second === 0 && date.getUTCMilliseconds() === 0;
-}
-
 // Call after pricing has checked that the dates and duration are valid.
 function assertBookingTime(pickupAt: Date, returnAt: Date): void {
-  if (pickupAt.getTime() < Date.now()) {
-    throw new BookingError("BOOKING_PERIOD_IN_PAST");
-  }
+  const error = getRentalTimeError(pickupAt, returnAt);
 
-  if (!isValidBookingTime(pickupAt) || !isValidBookingTime(returnAt)) {
-    throw new BookingError("INVALID_BOOKING_PERIOD");
+  if (error !== null) {
+    throw new BookingError(error);
   }
 }
 

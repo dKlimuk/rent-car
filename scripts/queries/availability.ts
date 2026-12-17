@@ -7,6 +7,7 @@ import { db } from "@/db";
 import { cars, bookings } from "@/db/schema";
 
 import { hasBookingConflict } from "@/modules/bookings/data/availability.queries";
+import { buildCarAvailabilityCondition } from "@/modules/bookings/availability";
 
 const MINUTE_MS = 60 * 1000;
 
@@ -46,6 +47,27 @@ async function check(name: string, input: ConflictInput, expected: boolean) {
   const actual = await hasBookingConflict(db, input);
 
   assert.equal(actual, expected, name);
+
+  if (input.excludeBookingId === undefined) {
+    const availableCars = await db
+      .select({ id: cars.id })
+      .from(cars)
+      .where(
+        and(
+          eq(cars.id, input.carId),
+          buildCarAvailabilityCondition(db, cars.id, {
+            pickupAt: input.pickupAt,
+            returnAt: input.returnAt,
+          }),
+        ),
+      );
+
+    assert.equal(
+      availableCars.length > 0,
+      !expected,
+      `${name}: availability condition`,
+    );
+  }
 
   console.log(`PASS: ${name}`);
 }
@@ -221,9 +243,56 @@ async function main() {
       /Invalid booking period/,
     );
 
-    console.log("PASS: Invalid booking period");
+    // 15. Correlated availability query
+    const period = {
+      pickupAt: first.pickupAt,
+      returnAt: first.returnAt,
+    };
 
-    console.log("\nAll 14 availability checks passed.");
+    const query = db
+      .select({ id: cars.id })
+      .from(cars)
+      .where(buildCarAvailabilityCondition(db, cars.id, period));
+
+    const generatedQuery = query.toSQL();
+
+    console.log("\nGenerated SQL:");
+    console.log(generatedQuery.sql);
+    console.log("Parameters:", generatedQuery.params);
+
+    assert.match(generatedQuery.sql, /not exists/i);
+
+    assert.match(generatedQuery.sql, /"bookings"\."car_id"\s*=\s*"cars"\."id"/);
+
+    const availableCars = await query;
+
+    const availableCarIds = availableCars.map((car) => car.id);
+
+    assert.ok(
+      !availableCarIds.includes(camryId),
+      "Conflicting car must be excluded",
+    );
+
+    assert.ok(
+      availableCarIds.includes(sanderoId),
+      "Non-conflicting car must remain available",
+    );
+
+    console.log("PASS: Correlated availability query");
+
+    // 16. Invalid period in availability condition
+    assert.throws(
+      () =>
+        buildCarAvailabilityCondition(db, cars.id, {
+          pickupAt: first.pickupAt,
+          returnAt: first.pickupAt,
+        }),
+      /Invalid booking period/,
+    );
+
+    console.log("PASS: Invalid availability period");
+
+    console.log("\nAll 16 availability checks passed.");
   } finally {
     await db.$client.end();
 

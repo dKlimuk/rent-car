@@ -1,9 +1,10 @@
 import "server-only";
 
+import { getRentalDurationError, RENTAL_DAY_MS } from "../rental-period";
 import { BookingError } from "./booking.errors";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-export const MAX_RENTAL_DAYS = 45;
+export { MAX_RENTAL_DAYS } from "../rental-period";
+
 const MAX_DAILY_RATE_MINOR = 2_147_483_647;
 
 type BookingPricingInput = {
@@ -18,24 +19,15 @@ type BookingPricingResult = {
 };
 
 export function calculateRentalDays(pickupAt: Date, returnAt: Date): number {
-  const pickupMs = pickupAt.getTime();
-  const returnMs = returnAt.getTime();
+  const error = getRentalDurationError(pickupAt, returnAt);
 
-  if (!Number.isFinite(pickupMs) || !Number.isFinite(returnMs)) {
-    throw new BookingError("INVALID_BOOKING_PERIOD");
+  if (error !== null) {
+    throw new BookingError(error);
   }
 
-  const durationMs = returnMs - pickupMs;
+  const durationMs = returnAt.getTime() - pickupAt.getTime();
 
-  if (durationMs <= 0) {
-    throw new BookingError("INVALID_BOOKING_PERIOD");
-  }
-
-  if (durationMs > MAX_RENTAL_DAYS * DAY_MS) {
-    throw new BookingError("MAX_RENTAL_DURATION_EXCEEDED");
-  }
-
-  return Math.ceil(durationMs / DAY_MS);
+  return Math.ceil(durationMs / RENTAL_DAY_MS);
 }
 
 export function calculateBookingPrice({

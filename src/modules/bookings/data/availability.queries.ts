@@ -1,23 +1,26 @@
 import "server-only";
 
-import { and, eq, ne, sql } from "drizzle-orm";
+import { and, eq, ne, notExists, sql, type SQL } from "drizzle-orm";
 
 import type { db } from "@/db";
-import { bookings } from "@/db/schema";
+import { bookings, type cars } from "@/db/schema";
+import type { RentalPeriod } from "../rental-period.types";
 
 type QueryExecutor = Pick<typeof db, "select">;
 
-type BookingConflictInput = {
+type BookingConflictInput = RentalPeriod & {
   carId: number;
-  pickupAt: Date;
-  returnAt: Date;
   excludeBookingId?: number;
 };
 
-export async function hasBookingConflict(
+type BookingConflictQueryInput = Omit<BookingConflictInput, "carId"> & {
+  carId: number | typeof cars.id;
+};
+
+function buildBookingConflictQuery(
   executor: QueryExecutor,
-  { carId, pickupAt, returnAt, excludeBookingId }: BookingConflictInput,
-): Promise<boolean> {
+  { carId, pickupAt, returnAt, excludeBookingId }: BookingConflictQueryInput,
+) {
   if (
     !Number.isFinite(pickupAt.getTime()) ||
     !Number.isFinite(returnAt.getTime()) ||
@@ -51,20 +54,39 @@ export async function hasBookingConflict(
     )
   `;
 
-  const conflicts = await executor
+  return executor
     .select({ id: bookings.id })
     .from(bookings)
     .where(
       and(
         eq(bookings.carId, carId),
-        eq(bookings.status, "confirmed"),
+        sql`${bookings.status} = 'confirmed'`,
         sql`${existingPeriod} && ${requestedPeriod}`,
         excludeBookingId !== undefined
           ? ne(bookings.id, excludeBookingId)
           : undefined,
       ),
-    )
-    .limit(1);
+    );
+}
+
+export async function hasBookingConflict(
+  executor: QueryExecutor,
+  input: BookingConflictInput,
+): Promise<boolean> {
+  const conflicts = await buildBookingConflictQuery(executor, input).limit(1);
 
   return conflicts.length > 0;
+}
+
+export function buildCarAvailabilityCondition(
+  executor: QueryExecutor,
+  carId: typeof cars.id,
+  period: RentalPeriod,
+): SQL {
+  return notExists(
+    buildBookingConflictQuery(executor, {
+      carId,
+      ...period,
+    }),
+  );
 }

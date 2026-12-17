@@ -4,6 +4,8 @@ import { and, asc, eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { cars } from "@/db/schema";
+import { buildCarAvailabilityCondition } from "@/modules/bookings/availability";
+import type { CarCatalogFilters } from "@/modules/cars/car-filters.types";
 import type { PublicCarDto } from "@/modules/cars/car.types";
 
 const publicCarSelection = {
@@ -20,11 +22,25 @@ const publicCarSelection = {
   imageUrl: cars.imageUrl,
 };
 
-export async function findActiveCars(): Promise<PublicCarDto[]> {
+export async function findActiveCars(
+  filters: CarCatalogFilters = {},
+): Promise<PublicCarDto[]> {
+  const { category, period } = filters;
+
   return db
     .select(publicCarSelection)
     .from(cars)
-    .where(eq(cars.isActive, true))
+    .where(
+      and(
+        eq(cars.isActive, true),
+
+        category !== undefined ? eq(cars.category, category) : undefined,
+
+        period !== undefined
+          ? buildCarAvailabilityCondition(db, cars.id, period)
+          : undefined,
+      ),
+    )
     .orderBy(asc(cars.dailyRateMinor), asc(cars.slug));
 }
 
